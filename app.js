@@ -1124,8 +1124,8 @@ import {
                     }
                     const nextMeta = await addVaultPasskey(vaultMeta, vaultKey, {
                         id: currentUser.uid,
-                        name: currentUser.email || currentUser.displayName || 'codeq notes',
-                        displayName: currentUser.displayName || currentUser.email || 'codeq notes'
+                        name: currentUser.email || currentUser.displayName || 'notes',
+                        displayName: currentUser.displayName || currentUser.email || 'notes'
                     });
                     await saveVaultMeta(nextMeta);
                     vaultMeta = nextMeta;

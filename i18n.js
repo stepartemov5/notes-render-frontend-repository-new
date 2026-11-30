@@ -371,7 +371,7 @@ const EN = {
     "Напишите какой-нибудь секрет": "Spill a secret",
     "Сервер получает": "What the server sees",
     "Ключ шифрования защищён вашим паролем и не покидает браузер. Каждое сохранение шифруется заново, поэтому даже одинаковый текст каждый раз выглядит по-разному.": "The encryption key is protected by your password and never leaves the browser. Every save is encrypted from scratch, so even the same text looks different every time.",
-    "Хотите продолжить писать заметку? Войдите, чтобы дописать мысль и увидеть все функции заметок": "Want to keep writing? Sign in to pick up where you left off and explore everything codeq notes can do.",
+    "Хотите продолжить писать заметку? Войдите, чтобы дописать мысль и увидеть все функции заметок.": "Want to keep writing? Sign in to pick up where you left off and explore everything notes can do.",
     "Войдите, чтобы продолжить писать.": "Sign in to continue writing.",
     "Сессия завершилась или доступ к заметкам закрыт. После входа всё вернётся на место.": "Your session has ended or access to your notes was closed. Sign in and everything will be back in place.",
     "Секретная заметка не сохранилась, а без этого хранилище не закрывается.": "The secret note wasn't saved, and the vault can't be locked until it is.",
