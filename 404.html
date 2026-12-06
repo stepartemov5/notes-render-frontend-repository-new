@@ -194,6 +194,87 @@
             line-height: 1.7;
         }
 
+        .todo {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin-bottom: 30px;
+            list-style: none;
+        }
+
+        .todo-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-height: 36px;
+            padding: 4px 0 4px 32px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14.5px;
+            text-align: left;
+            text-decoration: line-through;
+            text-decoration-color: transparent;
+            text-decoration-thickness: 1px;
+            background: none;
+            border: 0;
+            cursor: pointer;
+            transition: color 0.3s var(--ease-out), text-decoration-color 0.3s var(--ease-out);
+        }
+
+        .todo-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 19px;
+            height: 19px;
+            border: 1.5px solid var(--border);
+            border-radius: 5px;
+            background: var(--panel);
+            transform: translateY(-50%);
+            transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+        }
+
+        .todo-item:hover::before {
+            border-color: var(--accent);
+        }
+
+        .todo-item::after {
+            content: '';
+            position: absolute;
+            left: 9.5px;
+            top: 50%;
+            width: 5px;
+            height: 9px;
+            border: solid var(--accent-text);
+            border-width: 0 1.98px 1.98px 0;
+            transform: translate(-50%, -60%) rotate(45deg);
+            opacity: 0;
+}
+
+        .todo-item[aria-checked="true"] {
+            color: var(--desc);
+            text-decoration-color: var(--desc);
+        }
+
+        .todo-item[aria-checked="true"]::before {
+            background: var(--accent);
+            border-color: var(--accent);
+            animation: check-pop 0.3s var(--ease-out);
+        }
+
+        .todo-item[aria-checked="true"]::after {
+            opacity: 1;
+            animation: draw-check 0.35s var(--ease-out) forwards;
+        }
+
+        .todo-item:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+            border-radius: 6px;
+        }
+
         .actions {
             display: flex;
             flex-wrap: wrap;
@@ -240,9 +321,8 @@
 
         .btn.ghost:hover {
             border-color: var(--accent);
-            color: var(--accent);
+            color: var(--text);
             filter: none;
-            transition: 0.2s;
         }
 
         .foot {
@@ -303,6 +383,18 @@
             }
         }
 
+        @keyframes check-pop {
+            0%   { transform: translateY(-50%) scale(1); }
+            40%  { transform: translateY(-50%) scale(0.86); }
+            100% { transform: translateY(-50%) scale(1); }
+        }
+
+        @keyframes draw-check {
+            0%   { clip-path: inset(calc(100% - 2.5px) 100% 0 0); }
+            40%  { clip-path: inset(calc(100% - 2.5px) 0 0 0); }
+            100% { clip-path: inset(0 0 0 0); }
+        }
+
         @media (max-width: 560px) {
             body {
                 align-items: flex-start;
@@ -335,7 +427,9 @@
 
         @media (prefers-reduced-motion: reduce) {
             .sheet,
-            .watermark {
+            .watermark,
+            .todo-item[aria-checked="true"]::before,
+            .todo-item[aria-checked="true"]::after {
                 animation: none;
             }
         }
@@ -355,25 +449,60 @@
         <div class="body">
             <div class="tags">
                 <span class="tag">#404</span>
-                <span class="tag">#нет-такой-страницы</span>
+                <span class="tag" data-text="tag">#нет-такой-страницы</span>
             </div>
-            <h1 class="title">Страница не найдена</h1>
-            <p class="text">Мы искали везде, но по этому адресу ничего нет. Возможно, ссылка устарела или в адресе опечатка.</p>
+            <h1 class="title" data-text="title">Страница не найдена</h1>
+            <p class="text" data-text="text">Мы искали везде, но по этому адресу ничего нет. Возможно, ссылка устарела или в адресе опечатка.</p>
+
+            <ul class="todo">
+                <li><button type="button" class="todo-item" role="checkbox" aria-checked="false" data-text="todo1">Проверить адрес на опечатки</button></li>
+                <li><button type="button" class="todo-item" role="checkbox" aria-checked="false" data-text="todo2">Не паниковать: все заметки на месте</button></li>
+                <li><button type="button" class="todo-item" role="checkbox" aria-checked="false" data-text="todo3">Вернуться к заметкам</button></li>
+            </ul>
 
             <div class="actions">
-                <a href="/" class="btn">К заметкам</a>
-                <button type="button" class="btn ghost" id="back" hidden>Назад</button>
+                <a href="/" class="btn" data-text="home">К заметкам</a>
+                <button type="button" class="btn ghost" id="back" data-text="back" hidden>Назад</button>
             </div>
         </div>
 
         <div class="foot">
-            <span class="status">Ошибка 404</span>
+            <span class="status" data-text="status">Ошибка 404</span>
             <span class="path" id="path"></span>
         </div>
     </main>
 
     <script>
         (() => {
+            const EN = {
+                tag: '#no-such-page',
+                title: 'Page not found',
+                text: 'We looked everywhere, but there’s nothing at this address. The link may be outdated or the address may have a typo.',
+                todo1: 'Check the address for typos',
+                todo2: 'Don’t panic: all your notes are safe',
+                todo3: 'Go back to your notes',
+                home: 'Back to notes',
+                back: 'Go back',
+                status: 'Error 404'
+            };
+
+            let lang = null;
+            try {
+                lang = localStorage.getItem('startNotes.language');
+            } catch {}
+            if (lang !== 'ru' && lang !== 'en') {
+                lang = (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
+            }
+            if (lang === 'en') {
+                document.documentElement.lang = 'en';
+                document.title = 'Page not found ― notes';
+                document.querySelectorAll('[data-text]').forEach(node => {
+                    const value = EN[node.dataset.text];
+                    if (value)
+                        node.textContent = value;
+                });
+            }
+
             const dark = document.documentElement.getAttribute('data-theme') === 'dark';
             document.querySelector('meta[name="theme-color"]').content = dark ? '#16181b' : '#f7f8fa';
 
@@ -384,6 +513,12 @@
                 path = location.pathname;
             }
             document.getElementById('path').textContent = path;
+
+            document.querySelectorAll('.todo-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    item.setAttribute('aria-checked', item.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+                });
+            });
 
             if (history.length > 1) {
                 const back = document.getElementById('back');

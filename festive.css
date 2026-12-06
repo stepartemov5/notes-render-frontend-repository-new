@@ -1,3 +1,71 @@
+.festive-garland {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 3;
+    display: flex;
+    height: 17px;
+    padding: 0 4px;
+    pointer-events: none;
+    animation: festive-garland-in 0.8s var(--ease-out, ease) backwards;
+}
+
+.festive-garland i {
+    position: relative;
+    flex: 1 1 0;
+    height: 7px;
+    border-bottom: 1px solid color-mix(in srgb, var(--desc) 50%, transparent);
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.festive-garland i::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -3px;
+    width: 3px;
+    height: 3px;
+    margin-left: -1.5px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--desc) 70%, transparent);
+}
+
+.festive-garland i::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -10px;
+    width: 5px;
+    height: 8px;
+    margin-left: -2.5px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: var(--bulb);
+    box-shadow: 0 0 6px 1px color-mix(in srgb, var(--bulb) 55%, transparent);
+    animation: festive-twinkle 2.4s ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes festive-twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+}
+
+@keyframes festive-garland-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+body.festive .sidebar-top {
+    padding-top: 28px;
+}
+
 body.festive .brand,
 body.festive .welcome-brand {
     position: relative;
@@ -34,7 +102,74 @@ body.festive .welcome-brand {
     }
 }
 
+.festive-snow {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    overflow: hidden;
+    pointer-events: none;
+    contain: strict;
+    transition: opacity 0.6s ease;
+}
+
+.festive-snow.quiet {
+    opacity: 0;
+}
+
+.festive-snow i {
+    position: absolute;
+    top: -8px;
+    border-radius: 50%;
+    background: #94a3b8;
+    will-change: transform;
+    animation-name: festive-fall-0;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+:root[data-theme="dark"] .festive-snow i {
+    background: #ffffff;
+}
+
+.festive-snow i.sway-1 {
+    animation-name: festive-fall-1;
+}
+
+.festive-snow i.sway-2 {
+    animation-name: festive-fall-2;
+}
+
+@keyframes festive-fall-0 {
+    0%   { transform: translate3d(0, 0, 0); }
+    25%  { transform: translate3d(14px, 27vh, 0); }
+    50%  { transform: translate3d(0, 55vh, 0); }
+    75%  { transform: translate3d(-14px, 82vh, 0); }
+    100% { transform: translate3d(0, 110vh, 0); }
+}
+
+@keyframes festive-fall-1 {
+    0%   { transform: translate3d(0, 0, 0); }
+    25%  { transform: translate3d(-24px, 27vh, 0); }
+    50%  { transform: translate3d(0, 55vh, 0); }
+    75%  { transform: translate3d(24px, 82vh, 0); }
+    100% { transform: translate3d(0, 110vh, 0); }
+}
+
+@keyframes festive-fall-2 {
+    0%   { transform: translate3d(0, 0, 0); }
+    50%  { transform: translate3d(8px, 55vh, 0); }
+    100% { transform: translate3d(0, 110vh, 0); }
+}
+
+@media (max-width: 480px) {
+    body.festive .sidebar-top {
+        padding-top: 24px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
+    .festive-garland,
+    .festive-garland i::after,
     .festive-hat {
         animation: none;
     }

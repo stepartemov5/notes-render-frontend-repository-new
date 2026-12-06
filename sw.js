@@ -1,4 +1,4 @@
-const CACHE = "startNotes-v12";
+const CACHE = "startNotes-v8";
 
 const SHELL = [
     "./",

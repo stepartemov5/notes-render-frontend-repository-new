@@ -1,6 +1,6 @@
-import { db, authCallbackError } from "./backend.js";
-import { login, logout, onUserChanged } from "./auth.js";
-import { t, lang, locale } from "./i18n.js";
+import { db } from "./backend.js";
+import { auth, login, logout, onUserChanged } from "./auth.js";
+import { t, lang, locale, translateDom, setLanguage, LANGUAGE_EVENT } from "./i18n.js";
 import { collection, getDocs, setDoc, doc, deleteDoc } from "./database.js";
 import {
     createVault,
@@ -16,8 +16,9 @@ import {
 } from "./vault-crypto.js";
 (() => {
     'use strict';
-    const APP_VERSION = '5.13.0';
-    const APP_BUILD = new Date(2026, 11, 5);
+    translateDom(document.body);
+    const APP_VERSION = '5.11.0';
+    const APP_BUILD = new Date(2026, 10, 7);
     function appBuildDate() {
         return APP_BUILD.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '');
     }
@@ -56,6 +57,7 @@ import {
     let trashedNotes = [];
     let otherNotes = [];
     let otherTrash = [];
+    let separateBySignIn = false;
     let spaceSettingsPromise = null;
     let activeNoteId = null;
     let isLoading = false;
@@ -94,6 +96,7 @@ import {
         trashDaysOptions: $$('.trash-days-option'),
         formatButtons: $$('.toolbar-group [data-action]'),
         codeBtn: $('#codeBtn'),
+        sidebar: $('.sidebar'),
         trashHeader: $('#trashHeader'),
         trashList: $('#trashList'),
         trashCount: $('#trashCount'),
@@ -121,6 +124,7 @@ import {
         replaceInput: $('#replaceInput'),
         replaceBtn: $('#replaceBtn'),
         replaceAllBtn: $('#replaceAllBtn'),
+        linkToolbarSection: $('#linkToolbarSection'),
         searchFilterBtn: $('#searchFilterBtn'),
         searchSortBtn: $('#searchSortBtn'),
         noteStats: $('#noteStats'),
@@ -129,9 +133,15 @@ import {
         whatsNewPanel: $('#whatsNewPanel'),
         whatsNewBody: $('#whatsNewBody'),
         whatsNewBack: $('#whatsNewBack'),
+        providerIconToggle: $('#providerIconToggle'),
         noteSaveStatus: $('#noteSaveStatus'),
         noteSaveRetry: $('#noteSaveRetry'),
         saveStatusToggle: $('#saveStatusToggle'),
+        googleSansBtn: $('#googleSansBtn'),
+        googleSansToggle: $('#googleSansToggle'),
+        spaceSetting: $('#spaceSetting'),
+        spaceToggle: $('#spaceToggle'),
+        spaceCurrent: $('#spaceCurrent'),
         secretSection: $('#secretSection'),
         secretList: $('#secretList'),
         secretCount: $('#secretCount'),
@@ -276,6 +286,7 @@ import {
                 ${AUTO_LOCK_PRESETS.map(minutes => `
                     <button type="button" class="theme-menu-option" data-minutes="${minutes}">
                         <span>${formatDuration(minutes)}</span>
+                        <span class="theme-menu-check"></span>
                     </button>
                 `).join('')}
             </div>
@@ -394,6 +405,7 @@ import {
             createdAt: note.createdAt,
             updatedAt: note.updatedAt,
             ...(note.font ? { font: note.font } : {}),
+            ...(note.space ? { space: note.space } : {}),
             enc: await encryptJSON(vaultKey, {
                 title: note.title || '',
                 content: note.content || '',
@@ -1664,6 +1676,8 @@ import {
         return `${day}, ${time}`;
     }
     function pluralDays(n) {
+        if (lang !== 'ru')
+            return n === 1 ? 'day' : 'days';
         if (n % 10 === 1 && n % 100 !== 11)
             return t('день');
         if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100))
@@ -1671,6 +1685,8 @@ import {
         return t('дней');
     }
     function pluralNotes(n) {
+        if (lang !== 'ru')
+            return n === 1 ? 'note' : 'notes';
         if (n % 10 === 1 && n % 100 !== 11)
             return t('заметку');
         if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100))
@@ -1764,8 +1780,15 @@ import {
         all = all.filter(note => Date.now() - note.deletedAt <= trashTtl());
         [trashedNotes, otherTrash] = splitBySpace(all);
     }
+    function currentSpace() {
+        return currentUser && currentUser.provider ? currentUser.provider : null;
+    }
+    function inCurrentSpace(note) {
+        const space = currentSpace();
+        return !separateBySignIn || !space || !note.space || note.space === space;
+    }
     function splitBySpace(all) {
-        return [all, []];
+        return [all.filter(inCurrentSpace), all.filter(note => !inCurrentSpace(note))];
     }
     function ensureSpaceSettings() {
         if (!currentUser)
@@ -1777,8 +1800,10 @@ import {
                     if (currentUser !== user)
                         return;
                     const settings = snapshot.docs.find(d => d.id === 'settings');
+                    separateBySignIn = !!(settings && settings.data().separateBySignIn);
                     const storedDays = settings ? Number(settings.data().trashDays) : NaN;
                     trashDays = TRASH_DAY_OPTIONS.includes(storedDays) ? storedDays : 15;
+                    updateSpaceSetting();
                     updateTrashDaysControls();
                 })
                 .catch(error => {
@@ -1787,6 +1812,65 @@ import {
                 });
         }
         return spaceSettingsPromise;
+    }
+    function applySpaces() {
+        [notes, otherNotes] = splitBySpace([...notes, ...otherNotes]);
+        [trashedNotes, otherTrash] = splitBySpace([...trashedNotes, ...otherTrash]);
+        selectedNoteIds.clear();
+        if (!getNote(activeNoteId) && !getTrashedNote(activeNoteId)) {
+            removeTrashBanner();
+            activeNoteId = pickNextNoteId();
+        }
+        renderNotesList();
+        renderTrash();
+        renderEditor();
+        renderSelectionBar();
+    }
+    const PROVIDER_NAMES = { google: 'Google', github: 'GitHub', discord: 'Discord', figma: 'Figma' };
+    function updateSpaceSetting() {
+        if (!el.spaceSetting)
+            return;
+        const multiple = !!(currentUser && currentUser.providers && currentUser.providers.length > 1);
+        el.spaceSetting.hidden = !multiple;
+        el.spaceToggle.classList.toggle('active', separateBySignIn);
+        el.spaceToggle.setAttribute('aria-pressed', String(separateBySignIn));
+        const space = currentSpace();
+        el.spaceCurrent.textContent = space ? t('Вы вошли через {name}', { name: PROVIDER_NAMES[space] || space }) : '';
+    }
+    async function toggleSeparateBySignIn() {
+        if (!currentUser)
+            return;
+        await ensureSpaceSettings();
+        await persistActiveNote();
+        const previous = separateBySignIn;
+        separateBySignIn = !separateBySignIn;
+        updateSpaceSetting();
+        applySpaces();
+        try {
+            await setDoc(doc(db, "users", currentUser.uid, "vault", "settings"), { separateBySignIn, trashDays });
+        }
+        catch (error) {
+            separateBySignIn = previous;
+            updateSpaceSetting();
+            applySpaces();
+            handleFirebaseError(error);
+            showErrorToast(t('Настройка не сохранена'), t('Вернулось прежнее значение.'));
+            return;
+        }
+        if (!navigator.onLine)
+            return;
+        const user = currentUser;
+        try {
+            await persistActiveNote();
+            await Promise.all([loadNotes(), loadTrash()]);
+        }
+        catch (error) {
+            console.error(error);
+            return;
+        }
+        if (currentUser !== user)
+            return;
+        applySpaces();
     }
     function getTrashedNote(id) {
         return trashedNotes.find(n => n.id === id) || null;
@@ -2310,6 +2394,7 @@ import {
             updatePinButton(false);
             renderTags({ tags: [] });
             closeFind();
+            applyGoogleSans();
             hideCodeCopy();
             updateNoteStats();
             discardNoteGhosts(ghosts);
@@ -2321,6 +2406,7 @@ import {
         el.noteTitle.value = note.title;
         el.noteContent.innerHTML = note.content;
         updatePinButton(note.pinned);
+        applyGoogleSans();
         renderTags(note);
         renderFormulas();
         updateFormatButtonsState();
@@ -2478,6 +2564,8 @@ import {
             createdAt: Date.now(),
             updatedAt: Date.now(),
         };
+        if (currentSpace())
+            note.space = currentSpace();
         if (isSecret) {
             note.secret = true;
             note.locked = false;
@@ -2764,6 +2852,7 @@ import {
         el.noteContent.contentEditable = 'false';
         updateSecretBadge(note, true);
         updatePinButton(note.pinned);
+        applyGoogleSans();
         renderTags(note);
         renderFormulas();
         updateFormatButtonsState();
@@ -2984,6 +3073,23 @@ import {
             closeFormulaEditPopover();
         }
     }
+    function updateLinkButtonVisibility() {
+        const sel = window.getSelection();
+        let show = false;
+        if (sel && sel.rangeCount > 0) {
+            const range = sel.getRangeAt(0);
+            const inEditor = el.noteContent.contains(range.commonAncestorContainer);
+            if (inEditor) {
+                if (!sel.isCollapsed) {
+                    show = true;
+                }
+                else if (getAncestorTag(range.startContainer, 'A')) {
+                    show = true;
+                }
+            }
+        }
+        el.linkToolbarSection.classList.add('visible');
+    }
     function getAncestorTag(node, tag) {
         tag = tag.toUpperCase();
         let cur = node.nodeType === 3 ? node.parentElement : node;
@@ -3012,6 +3118,7 @@ import {
         return null;
     }
     function updateFormatButtonsState() {
+        updateLinkButtonVisibility();
         el.formatButtons.forEach(btn => {
             let active = false;
             try {
@@ -3240,6 +3347,7 @@ import {
         const count = trashedNotes.length;
         if (!count || clearTrashNotificationHide)
             return;
+        const hasSecret = trashedNotes.some(n => n.secret);
         const { el: n, hide } = showNotification(`
             <div class="notification-title">${t('Очистить корзину?')}</div>
             <div class="notification-text">
@@ -3483,14 +3591,23 @@ import {
         }
     }
     let accountPanel = null;
+    const GOOGLE_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M20.283 10.356h-8.327v3.451h4.792c-.446 2.193-2.313 3.453-4.792 3.453a5.27 5.27 0 0 1-5.279-5.28 5.27 5.27 0 0 1 5.279-5.279c1.259 0 2.397.447 3.29 1.178l2.6-2.599c-1.584-1.381-3.615-2.233-5.89-2.233a8.908 8.908 0 0 0-8.934 8.934 8.907 8.907 0 0 0 8.934 8.934c4.467 0 8.529-3.249 8.529-8.934 0-.528-.081-1.097-.202-1.625z"/></svg>';
+    const GITHUB_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.026 2c-5.509 0-9.974 4.465-9.974 9.974 0 4.406 2.857 8.145 6.821 9.465.499.09.679-.217.679-.481 0-.237-.008-.865-.011-1.696-2.775.602-3.361-1.338-3.361-1.338-.452-1.152-1.107-1.459-1.107-1.459-.905-.619.069-.605.069-.605 1.002.07 1.527 1.028 1.527 1.028.89 1.524 2.336 1.084 2.902.829.091-.645.351-1.085.635-1.334-2.214-.251-4.542-1.107-4.542-4.93 0-1.087.389-1.979 1.024-2.675-.101-.253-.446-1.268.099-2.64 0 0 .837-.269 2.742 1.021a9.582 9.582 0 0 1 2.496-.336 9.554 9.554 0 0 1 2.496.336c1.906-1.291 2.742-1.021 2.742-1.021.545 1.372.203 2.387.099 2.64.64.696 1.024 1.587 1.024 2.675 0 3.833-2.33 4.675-4.552 4.922.355.308.675.916.675 1.846 0 1.334-.012 2.41-.012 2.737 0 .267.178.577.687.479C19.146 20.115 22 16.379 22 11.974 22 6.465 17.535 2 12.026 2z"/></svg>';
+    const DISCORD_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M14.82 4.26a10.14 10.14 0 0 0-.53 1.1 14.66 14.66 0 0 0-4.58 0 10.14 10.14 0 0 0-.53-1.1 16 16 0 0 0-4.13 1.3 17.33 17.33 0 0 0-3 11.59 16.6 16.6 0 0 0 5.07 2.59A12.89 12.89 0 0 0 8.23 18a9.65 9.65 0 0 1-1.71-.83 3.39 3.39 0 0 0 .42-.33 11.66 11.66 0 0 0 10.12 0q.21.18.42.33a10.84 10.84 0 0 1-1.71.84 12.41 12.41 0 0 0 1.08 1.78 16.44 16.44 0 0 0 5.06-2.59 17.22 17.22 0 0 0-3-11.59 16.09 16.09 0 0 0-4.09-1.35zM8.68 14.81a1.94 1.94 0 0 1-1.8-2 1.93 1.93 0 0 1 1.8-2 1.93 1.93 0 0 1 1.8 2 1.93 1.93 0 0 1-1.8 2zm6.64 0a1.94 1.94 0 0 1-1.8-2 1.93 1.93 0 0 1 1.8-2 1.92 1.92 0 0 1 1.8 2 1.92 1.92 0 0 1-1.8 2z"/></svg>';
+    const FIGMA_ICON = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M15.332 8.668a3.333 3.333 0 0 0 0-6.663H8.668a3.333 3.333 0 0 0 0 6.663 3.333 3.333 0 0 0 0 6.665 3.333 3.333 0 0 0 0 6.664A3.334 3.334 0 0 0 12 18.664V8.668h3.332z"/><circle cx="15.332" cy="12" r="3.332"/></svg>';
+    const PROVIDERS = [
+        ['google', GOOGLE_ICON],
+        ['github', GITHUB_ICON],
+        ['discord', DISCORD_ICON],
+    ];
     function providerButtonsHtml(className) {
-        return `
-        <button type="button" class="${className}" data-provider="yandex">
-            <span class="provider-icon provider-icon-yandex"></span>
-            <span class="provider-label">${t('Войти через Яндекс')}</span>
+        return PROVIDERS.map(([provider, icon]) => `
+        <button type="button" class="${className}" data-provider="${provider}">
+            <span class="provider-icon">${icon}</span>
+            <span class="provider-label"></span>
             <span class="provider-spinner"></span>
         </button>
-    `;
+    `).join('');
     }
     async function loginWith(provider, scope) {
         const buttons = scope ? Array.from(scope.querySelectorAll('[data-provider]')) : [];
@@ -3501,12 +3618,18 @@ import {
         if (currentUser)
             await saveBeforeLeaving();
         try {
-            await login();
+            await login(provider);
             closeAccountPanel();
         }
         catch (error) {
             handleFirebaseError(error);
-            showErrorToast(t('Вход не выполнен'), t('Страница входа не открылась.'));
+            const code = error && error.code;
+            if (code === 'auth/account-exists-with-different-credential') {
+                showErrorToast(t('Вход не выполнен'), t('Почта уже привязана к другому способу входа. Нужен тот, через который создан аккаунт.'), 6000);
+            }
+            else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+                showErrorToast(t('Вход не выполнен'), t('Страница входа не открылась.'));
+            }
         }
         finally {
             buttons.forEach(b => { b.disabled = false; });
@@ -3518,20 +3641,6 @@ import {
         scope.querySelectorAll('[data-provider]').forEach(btn => {
             btn.addEventListener('click', () => loginWith(btn.dataset.provider, scope));
         });
-    }
-    function reportAuthCallbackError() {
-        if (!authCallbackError)
-            return;
-        const { code, errorCode, description } = authCallbackError;
-        console.warn(`Auth callback error: ${code}${errorCode ? ` / ${errorCode}` : ''}: ${description || 'no description'}`);
-        if (code === 'access_denied') {
-            showErrorToast(t('Вход не выполнен'), t('Вход отменён.'));
-            return;
-        }
-        const text = /email/i.test(description)
-            ? t('Яндекс ID не передал почту аккаунта.')
-            : t('Сервер входа вернул ошибку.');
-        showErrorToast(t('Вход не выполнен'), text);
     }
     window.addEventListener('pageshow', () => {
         document.querySelectorAll('[data-provider]').forEach(btn => {
@@ -3601,7 +3710,14 @@ import {
         el.loginBtn.classList.add('open');
         el.loginBtn.setAttribute('aria-expanded', 'true');
         const card = panel.querySelector('.account-panel-card');
-        if (mode === 'login' || !currentUser)
+        if (mode === 'switch' && currentUser) {
+            renderLoginCard(card, {
+                title: t('Сменить аккаунт'),
+                text: t('Выберите способ входа'),
+                back: true
+            });
+        }
+        else if (mode === 'login' || !currentUser)
             renderLoginCard(card, options);
         else if (mode === 'logout')
             renderLogoutCard(card);
@@ -3617,9 +3733,16 @@ import {
             ${t('Продолжая, вы соглашаетесь с')} <a href="/terms" target="_blank" rel="noopener noreferrer">${t('условиями использования')}</a> ${t('и')} <a href="/privacy" target="_blank" rel="noopener noreferrer">${t('политикой конфиденциальности')}</a>
         </p>
     `;
+        if (options.back) {
+            const actions = document.createElement('div');
+            actions.className = 'notification-actions account-panel-actions account-panel-actions-top';
+            actions.innerHTML = '<button type="button" class="notification-cancel" data-act="back">' + t('Назад') + '</button>';
+            actions.querySelector('button').addEventListener('click', () => openAccountPanel('account'));
+            card.querySelector('.account-panel-providers').after(actions);
+        }
         card.querySelector('.account-panel-title').textContent = options.title || t('Вход без церемоний');
         card.querySelector('.account-panel-text').textContent =
-            options.text || t('Вход через Яндекс ID. Регистрироваться отдельно не нужно: аккаунт появится при первом входе.');
+            options.text || t('Выберите способ входа. При первом входе аккаунт создастся автоматически — без анкет и лишних шагов.');
         bindProviderButtons(card);
         card.querySelector('[data-provider]').focus();
     }
@@ -3633,6 +3756,10 @@ import {
             </div>
         </div>
         <div class="account-panel-list">
+            <button type="button" class="account-panel-option" data-act="switch">
+                <img class="account-panel-option-icon" src="enter.svg">
+                <span>${t('Сменить аккаунт')}</span>
+            </button>
             <button type="button" class="account-panel-option danger" data-act="logout">
                 <img class="account-panel-option-icon" src="exit.svg">
                 <span>${t('Выйти из аккаунта')}</span>
@@ -3653,8 +3780,9 @@ import {
         }
         card.querySelector('.account-panel-info strong').textContent = name;
         card.querySelector('.account-panel-info span').textContent = currentUser.email || '';
+        card.querySelector('[data-act="switch"]').addEventListener('click', () => openAccountPanel('switch'));
         card.querySelector('[data-act="logout"]').addEventListener('click', () => openAccountPanel('logout'));
-        card.querySelector('[data-act="logout"]').focus();
+        card.querySelector('[data-act="switch"]').focus();
     }
     function renderLogoutCard(card) {
         card.innerHTML = `
@@ -3932,6 +4060,9 @@ import {
         if (key === 'title')
             return dir === 'asc' ? t('А–Я') : t('Я–А');
         return dir === 'desc' ? t('сначала новые') : t('сначала старые');
+    }
+    function sortDirLabel() {
+        return sortDirLabelFor(sortState.key, sortState.dir);
     }
     function sortDirOrder(key) {
         return key === 'title' ? ['asc', 'desc'] : ['desc', 'asc'];
@@ -5301,6 +5432,25 @@ import {
     function setupTechInfo() {
         document.querySelectorAll('[data-app-version]').forEach(n => { n.textContent = APP_VERSION; });
         document.querySelectorAll('[data-app-build]').forEach(n => { n.textContent = appBuildDate(); });
+        const wrap = $('#techInfo');
+        if (!wrap)
+            return;
+        let detach = null;
+        const close = () => {
+            wrap.classList.remove('open');
+            if (detach) {
+                detach();
+                detach = null;
+            }
+        };
+        wrap.querySelector('.tech-info-btn').addEventListener('click', () => {
+            if (wrap.classList.contains('open')) {
+                close();
+                return;
+            }
+            wrap.classList.add('open');
+            detach = closeMenuOnOutside(wrap, close);
+        });
     }
     function applyFontSize(size) {
         document.documentElement.style.setProperty('--font-size-base', size + 'px');
@@ -5329,7 +5479,9 @@ import {
             resetVaultState();
         currentUser = user;
         spaceSettingsPromise = null;
+        separateBySignIn = false;
         trashDays = 15;
+        updateSpaceSetting();
         updateTrashDaysControls();
         const img = el.loginBtn.querySelector('img');
         const title = el.loginBtn.querySelector('strong');
@@ -5343,6 +5495,7 @@ import {
             playAppEnter();
             img.src = 'exit.svg';
             title.textContent = user.displayName || t('Пользователь');
+            updateProviderIcon();
             try {
                 await Promise.all([
                     loadNotes(),
@@ -5379,6 +5532,7 @@ import {
             selectedNoteIds.clear();
             img.src = 'enter.svg';
             title.textContent = t('Войти');
+            updateProviderIcon();
             el.body.classList.remove('app-loading');
             el.welcomeScreen.classList.add('visible');
             startWelcomeIntro();
@@ -5886,6 +6040,8 @@ import {
             createdAt: Date.now(),
             updatedAt: Date.now()
         };
+        if (currentSpace())
+            note.space = currentSpace();
         try {
             await saveNote(note);
         }
@@ -6259,6 +6415,87 @@ import {
             runPreviewAnimation(900);
         }, cycleEnd + 1800);
     }
+    const GOOGLE_SANS_KEY = 'startNotes.googleSans';
+    const GOOGLE_FONTS = [
+        ['https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@100..1000&display=swap', 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex&display=swap'],
+        ['https://fonts.googleapis.com/css2?family=Google+Sans:ital,wght@0,400;0,500;0,700;1,400;1,700&display=swap', 'https://fonts.googleapis.com/css2?family=Google+Sans&display=swap']
+    ];
+    let googleSans = loadGoogleSansSettings();
+    let googleSansLoaded = false;
+    function loadGoogleSansSettings() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(GOOGLE_SANS_KEY));
+            if (raw && typeof raw === 'object')
+                return { allowed: raw.allowed !== false };
+        }
+        catch (e) { }
+        return { allowed: true };
+    }
+    function saveGoogleSansSettings() {
+        try {
+            localStorage.setItem(GOOGLE_SANS_KEY, JSON.stringify(googleSans));
+        }
+        catch (e) { }
+    }
+    function loadGoogleSansFont() {
+        if (googleSansLoaded)
+            return;
+        googleSansLoaded = true;
+        GOOGLE_FONTS.forEach(([href, fallback]) => {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = href;
+            link.addEventListener('error', () => {
+                if (link.href !== fallback)
+                    link.href = fallback;
+            });
+            document.head.appendChild(link);
+        });
+    }
+    function shownNote() {
+        return getNote(activeNoteId) || getTrashedNote(activeNoteId);
+    }
+    function applyGoogleSans() {
+        const note = shownNote();
+        const on = !!(googleSans.allowed && note && note.font === 'google-sans');
+        if (on)
+            loadGoogleSansFont();
+        el.body.classList.toggle('google-sans', on);
+        el.body.classList.toggle('google-sans-hidden', !googleSans.allowed);
+        if (el.googleSansBtn)
+            el.googleSansBtn.classList.toggle('active', on);
+        if (el.googleSansToggle) {
+            el.googleSansToggle.classList.toggle('active', googleSans.allowed);
+            el.googleSansToggle.setAttribute('aria-pressed', String(googleSans.allowed));
+        }
+    }
+    function setupGoogleSans() {
+        applyGoogleSans();
+        if (el.googleSansBtn) {
+            el.googleSansBtn.addEventListener('mousedown', e => e.preventDefault());
+            el.googleSansBtn.addEventListener('click', async () => {
+                const note = getNote(activeNoteId);
+                if (!note || (note.secret && (note.locked || !vaultKey)))
+                    return;
+                if (note.font === 'google-sans')
+                    delete note.font;
+                else
+                    note.font = 'google-sans';
+                applyGoogleSans();
+                await persistActiveNote(true);
+            });
+        }
+        if (el.spaceToggle) {
+            el.spaceToggle.addEventListener('click', toggleSeparateBySignIn);
+        }
+        if (el.googleSansToggle) {
+            el.googleSansToggle.addEventListener('click', () => {
+                googleSans.allowed = !googleSans.allowed;
+                saveGoogleSansSettings();
+                applyGoogleSans();
+            });
+        }
+    }
     function updateTrashDaysControls(selected = trashDays) {
         (el.trashDaysOptions || []).forEach(btn => {
             const days = Number(btn.dataset.trashDays);
@@ -6277,6 +6514,7 @@ import {
                 createdAt: note.createdAt,
                 updatedAt: note.updatedAt,
                 ...(note.font ? { font: note.font } : {}),
+                ...(note.space ? { space: note.space } : {}),
                 enc: note.enc,
                 deletedAt: note.deletedAt
             };
@@ -6308,7 +6546,7 @@ import {
         trashDays = days;
         updateTrashDaysControls();
         try {
-            await setDoc(doc(db, "users", currentUser.uid, "vault", "settings"), { trashDays });
+            await setDoc(doc(db, "users", currentUser.uid, "vault", "settings"), { separateBySignIn, trashDays });
         }
         catch (error) {
             trashDays = previous;
@@ -6406,10 +6644,134 @@ import {
         }
         showTrashDaysConfirm(days, doomed);
     }
+    function updateLanguageControls() {
+        if (!$('#trashDaysConfirm') || $('#trashDaysConfirm').hidden)
+            updateTrashDaysControls();
+        document.querySelectorAll('.lang-option').forEach(btn => {
+            btn.classList.toggle('active', btn.dataset.lang === lang);
+        });
+        const welcomeLabel = document.querySelector('#welcomeLang .welcome-lang-label-text');
+        if (welcomeLabel)
+            welcomeLabel.textContent = lang === 'ru' ? 'Switch to English' : 'Переключиться на русский';
+    }
+    const LANG_FADE_MS = 150;
+    let languageSwitching = false;
+    function switchLanguage(next) {
+        if (next === lang || languageSwitching)
+            return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            setLanguage(next);
+            return;
+        }
+        languageSwitching = true;
+        el.body.classList.add('lang-fade', 'lang-out');
+        setTimeout(() => {
+            setLanguage(next);
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                el.body.classList.remove('lang-out');
+                setTimeout(() => {
+                    el.body.classList.remove('lang-fade');
+                    languageSwitching = false;
+                }, LANG_FADE_MS + 40);
+            }));
+        }, LANG_FADE_MS);
+    }
+    function relabelNotesList() {
+        const lists = [el.pinnedNotes, el.notesList];
+        if (isLoading || el.searchInput.value.trim() || lists.some(list => list.querySelector('.empty-state'))) {
+            renderNotesList();
+            return;
+        }
+        lists.forEach(list => {
+            list.querySelectorAll('.note-card[data-id]').forEach(card => {
+                const note = getNote(card.dataset.id);
+                if (!note)
+                    return;
+                const date = card.querySelector('.note-card-date');
+                if (date)
+                    date.textContent = formatDate(note.updatedAt);
+                const title = card.querySelector('.note-card-title');
+                if (title && !note.title.trim())
+                    title.textContent = t('Заметка');
+            });
+        });
+        renderSecretSection();
+    }
+    function applyLanguage() {
+        if (el.whatsNewPanel && el.whatsNewPanel.classList.contains('open'))
+            renderWhatsNewPage();
+        updateLanguageControls();
+        closeAllDropdowns();
+        closeAccountPanel();
+        updateWelcomeThemeIcon();
+        updateAutoLockSummary(false);
+        renderAutoLockPresets();
+        document.querySelectorAll('[data-app-build]').forEach(n => { n.textContent = appBuildDate(); });
+        updateSpaceSetting();
+        closeSortDropdown();
+        closeFilterDropdown();
+        updateSortButtonState();
+        updateNoteStats();
+        hideCodeCopy();
+        const title = el.loginBtn.querySelector('strong');
+        if (!currentUser)
+            title.textContent = t('Войти');
+        else if (!currentUser.displayName)
+            title.textContent = t('Пользователь');
+        if (el.noteSaveStatus && el.noteSaveStatus.dataset.status)
+            setNoteSaveStatus(el.noteSaveStatus.dataset.status);
+        if (currentUser) {
+            relabelNotesList();
+            renderTrash();
+            renderSelectionBar();
+            const trashed = getTrashedNote(activeNoteId);
+            if (document.getElementById('trashBanner') && trashed)
+                renderTrashBanner(trashed);
+        }
+        else if (el.welcomeScreen.classList.contains('visible')) {
+            runPreviewAnimation(300);
+        }
+    }
     let noteStatsEnabled = true;
     let noteStatsTimer = null;
     let noteStatsSelecting = false;
     const WORD_RE = /[\p{L}\p{N}]+(?:['’\-‑][\p{L}\p{N}]+)*/gu;
+    const PROVIDER_ICON_KEY = 'startNotes.providerIcon';
+    const PROVIDER_ICONS = { google: 'google.svg', github: 'github.svg', discord: 'discord.svg' };
+    let providerIconEnabled = true;
+    function loadProviderIconSetting() {
+        try {
+            providerIconEnabled = localStorage.getItem(PROVIDER_ICON_KEY) !== 'false';
+        }
+        catch (e) {
+            providerIconEnabled = true;
+        }
+        updateProviderIcon();
+    }
+    function updateProviderIcon() {
+        if (el.providerIconToggle) {
+            el.providerIconToggle.classList.toggle('active', providerIconEnabled);
+            el.providerIconToggle.setAttribute('aria-pressed', String(providerIconEnabled));
+        }
+        const badge = el.loginBtn && el.loginBtn.querySelector('.login-provider');
+        if (!badge)
+            return;
+        const provider = currentUser && currentUser.provider;
+        const icon = PROVIDER_ICONS[provider];
+        badge.hidden = !icon || !providerIconEnabled;
+        if (icon) {
+            badge.dataset.provider = provider;
+            badge.style.setProperty('--provider-icon', `url('${icon}')`);
+        }
+    }
+    function setProviderIconEnabled(enabled) {
+        providerIconEnabled = enabled;
+        try {
+            localStorage.setItem(PROVIDER_ICON_KEY, String(enabled));
+        }
+        catch (e) { }
+        updateProviderIcon();
+    }
     function loadNoteStatsSetting() {
         try {
             noteStatsEnabled = localStorage.getItem(NOTE_STATS_KEY) !== 'false';
@@ -6468,6 +6830,8 @@ import {
         return found ? found.length : 0;
     }
     function pluralWords(n) {
+        if (lang !== 'ru')
+            return n === 1 ? 'word' : 'words';
         if (n % 10 === 1 && n % 100 !== 11)
             return 'слово';
         if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100))
@@ -6718,19 +7082,6 @@ import {
     }
     const CHANGELOG = [
         {
-            version: '5.13.0',
-            items: [
-                { title: 'Вход через Яндекс', text: 'Теперь вход через Яндекс ID, а Google, GitHub и Discord отключены.' },
-            ]
-        },
-        {
-            version: '5.12.0',
-            quiet: true,
-            items: [
-                { title: 'Новогоднее настроение', text: 'Шапка Санты на логотипе до 14 января.' },
-            ]
-        },
-        {
             version: '5.11.0',
             items: [
                 { title: 'Слова и время чтения', text: 'Счётчик под заметкой. Выключается в настройках.' },
@@ -6780,7 +7131,7 @@ import {
             return;
         }
         const seen = readWhatsNewSeen();
-        if (shippedReleases().some(r => !r.quiet && compareVersions(r.version, seen) > 0))
+        if (shippedReleases().some(r => compareVersions(r.version, seen) > 0))
             openWhatsNewPage({ auto: true });
     }
     function renderWhatsNewPage() {
@@ -6829,6 +7180,7 @@ import {
         loadFontSize();
         loadSaveStatusVisibility();
         loadNoteStatsSetting();
+        loadProviderIconSetting();
         window.matchMedia("(prefers-color-scheme: dark)")
             .addEventListener("change", () => {
             if (themeSetting() === "system") {
@@ -6859,10 +7211,17 @@ import {
         el.settingsBtn.addEventListener('click', openSettings);
         el.closeSettingsBtn.addEventListener('click', closeSettings);
         el.themeOptions.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme)));
+        document.querySelectorAll('.lang-option').forEach(btn => {
+            btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
+        });
         (el.trashDaysOptions || []).forEach(btn => {
             btn.addEventListener('click', () => setTrashDays(Number(btn.dataset.trashDays)));
         });
-        updateTrashDaysControls();
+        const welcomeLang = $('#welcomeLang');
+        if (welcomeLang)
+            welcomeLang.addEventListener('click', () => switchLanguage(lang === 'ru' ? 'en' : 'ru'));
+        updateLanguageControls();
+        document.addEventListener(LANGUAGE_EVENT, applyLanguage);
         el.fontSize.addEventListener('input', e => applyFontSize(e.target.value));
         el.noteTitle.addEventListener('input', debouncedAutosave);
         el.noteTitle.addEventListener('blur', () => { persistActiveNote(); renderNotesList(); });
@@ -6916,6 +7275,7 @@ import {
             debouncedAutosave();
         });
         el.linkBtn.addEventListener('click', toggleLink);
+        document.addEventListener('selectionchange', updateLinkButtonVisibility);
         el.pinNoteBtn.addEventListener('click', togglePin);
         el.deleteNoteBtn.addEventListener('click', () => {
             if (activeNoteId)
@@ -6923,6 +7283,7 @@ import {
         });
         el.loginBtn.addEventListener('click', toggleAccountPanel);
         setupAutoLockSettings();
+        setupGoogleSans();
         setupFind();
         passkeyPrfSupport().then(supported => {
             try {
@@ -6938,7 +7299,6 @@ import {
         setupCollapsibleSections();
         el.welcomeActionArea.innerHTML = providerButtonsHtml('provider-btn');
         bindProviderButtons(el.welcomeActionArea);
-        reportAuthCallbackError();
         setupWelcomeThemeMenu();
         setupWelcomeHeader();
         setupWelcomeDemo();
@@ -6952,6 +7312,8 @@ import {
         el.addTagBtn.addEventListener('click', addTag);
         el.saveStatusToggle.addEventListener('click', toggleSaveStatusVisibility);
         el.noteStatsToggle.addEventListener('click', () => setNoteStatsEnabled(!noteStatsEnabled));
+        if (el.providerIconToggle)
+            el.providerIconToggle.addEventListener('click', () => setProviderIconEnabled(!providerIconEnabled));
         el.whatsNewBtn.addEventListener('click', openWhatsNewPage);
         if (el.whatsNewBack)
             el.whatsNewBack.addEventListener('click', closeWhatsNewPage);
