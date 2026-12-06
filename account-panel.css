@@ -157,6 +157,10 @@
     border-bottom: 1px dotted currentColor;
 }
 
+.account-panel-terms a:hover {
+    border-bottom: 1px solid currentColor;
+}
+
 .account-panel-user {
     display: flex;
     align-items: center;
