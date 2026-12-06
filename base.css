@@ -189,25 +189,6 @@ img {
     100% { clip-path: inset(0 0 0 0); }
 }
 
-.tag-suggestions {
-    position: fixed;
-    z-index: 200;
-    display: none;
-    flex-direction: column;
-    gap: 2px;
-    max-height: 180px;
-    padding: 4px;
-    overflow-y: auto;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-lg);
-}
-
-.tag-suggestions.visible {
-    display: flex;
-}
-
 .tag-suggestion {
     display: block;
     width: 100%;

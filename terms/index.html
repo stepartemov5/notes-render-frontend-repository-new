@@ -125,7 +125,6 @@
 
         h1 {
             margin-top: 0;
-            padding-right: 130px;
         }
 
         h2 {
@@ -168,73 +167,22 @@
             font-size: 14px;
         }
 
-        .lang-switch {
-            position: absolute;
-            top: 0;
-            right: 24px;
-            display: flex;
-            gap: 8px;
-        }
-
-        .lang-btn {
-            padding: 6px 12px;
-            border: none;
-            border-radius: 6px;
-            background-color: var(--btn-bg);
-            color: var(--text-color);
-            font-family: 'Manrope', system-ui, sans-serif;
-            font-size: 13px;
-            cursor: pointer;
-            transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .lang-btn:hover:not(.active) {
-            background-color: var(--btn-hover);
-        }
-
-        .lang-btn.active {
-            background-color: var(--text-color);
-            color: var(--bg-color);
-            font-weight: 600;
-        }
-
-        .lang-section {
-            display: none;
-        }
-
-        .lang-section.active {
-            display: block;
-        }
 
         @media (max-width: 600px) {
             main {
                 margin-top: 32px;
             }
 
-            h1 {
-                padding-right: 0;
-                padding-top: 52px;
-            }
-
-            .lang-switch {
-                left: 24px;
-                right: auto;
-            }
         }
     </style>
 </head>
 
 <body>
     <main>
-        <div class="lang-switch">
-            <button class="lang-btn active" type="button" data-lang="ru">RU</button>
-            <button class="lang-btn" type="button" data-lang="en">EN</button>
-        </div>
-
-        <div id="lang-ru" class="lang-section active">
+        <div>
             <h1>Условия использования сервиса notes</h1>
 
-            <p class="updated">Вступает в силу: 7 ноября 2026 года</p>
+            <p class="updated">Вступает в силу: 4 декабря 2026 года</p>
 
             <p>Настоящие Условия использования регулируют пользование сервисом notes (далее: Сервис).</p>
 
@@ -248,7 +196,7 @@
 
             <h2>2. Учётная запись</h2>
 
-            <p>Для работы с Сервисом нужна учётная запись Google, GitHub или Discord. Способы входа с одинаковым адресом электронной почты объединяются в одну учётную запись.</p>
+            <p>Для работы с Сервисом нужна учётная запись Яндекс ID.</p>
 
             <p>Пользователь отвечает за безопасность своей учётной записи и устройств, на которых выполнен вход в Сервис, а также за всё, что происходит в Сервисе под его учётной записью.</p>
 
@@ -304,108 +252,11 @@
             <p>Если какое-либо положение Условий противоречит закону, действующему для пользователя, оно применяется в той мере, в какой это допустимо. Остальные положения продолжают действовать.</p>
         </div>
 
-        <div id="lang-en" class="lang-section">
-            <h1>Terms of Use for notes</h1>
-
-            <p class="updated">Effective: Nov 7, 2026</p>
-
-            <p>These Terms of Use govern your use of the notes service (the “Service”).</p>
-
-            <p>
-                <b>By using the Service, you agree to these Terms and to the <a href="/privacy">Privacy Policy</a>.</b>
-            </p>
-
-            <h2>1. The Service</h2>
-
-            <p>The Service is a tool for creating, storing, and synchronizing notes across a user's devices. It is provided free of charge.</p>
-
-            <h2>2. Your Account</h2>
-
-            <p>A Google, GitHub, or Discord account is required to use the Service. Sign-in methods that share the same email address are combined into a single account.</p>
-
-            <p>Users are responsible for the security of their Account and of the devices on which they are signed in to the Service, and for all activity under their Account.</p>
-
-            <h2>3. Your Content</h2>
-
-            <p>Everything a user writes in notes belongs to the user. The Service uses note content only to store and display it to the user.</p>
-
-            <p>Users are responsible for the content of their notes.</p>
-
-            <h2>4. Prohibited Use</h2>
-
-            <p>You may not:</p>
-
-            <ul>
-                <li>use the Service to break the law or violate the rights of others;</li>
-                <li>store or distribute malicious code through the Service;</li>
-                <li>attempt to access other users' data or the Service infrastructure;</li>
-                <li>place excessive load on the Service, including through automated requests.</li>
-            </ul>
-
-            <p>Access to the Service may be restricted if these rules are violated.</p>
-
-            <h2>5. Secret Notes</h2>
-
-            <p>Secret notes are encrypted in the user's browser. The vault password is not stored anywhere, so the Service cannot recover it.</p>
-
-            <p>If the password is forgotten and no passkey is available, access to secret notes is lost. The Service is not responsible for such loss.</p>
-
-            <h2>6. Availability</h2>
-
-            <p>The Service is provided "as is". We work to keep the Service stable, but we do not guarantee uninterrupted or error-free operation, or the safety of data in case of third-party service failures.</p>
-
-            <p>We recommend keeping separate copies of important notes.</p>
-
-            <p>Features of the Service may change. If the Service is shut down, we will give advance notice so users can save their notes.</p>
-
-            <h2>7. Limitation of Liability</h2>
-
-            <p>To the extent permitted by law, the Service is not liable for indirect damages, lost profits, or loss of data arising from the use of the Service.</p>
-
-            <h2>8. Stopping Use of the Service</h2>
-
-            <p>Users may stop using the Service and delete their notes at any time. Deleted notes are first moved to the trash and kept there for the period chosen in the settings. See section 7 of the <a href="/privacy">Privacy Policy</a> for details.</p>
-
-            <p>Account deletion is not provided by the Service.</p>
-
-            <h2>9. Changes to These Terms</h2>
-
-            <p>These Terms may be updated. A new version is published on this page and takes effect on the date stated in it. By continuing to use the Service after that date, you agree to the new version.</p>
-
-            <h2>10. Validity of These Terms</h2>
-
-            <p>If any provision of these Terms conflicts with the law applicable to the user, it applies to the extent permitted. The remaining provisions stay in effect.</p>
-        </div>
     </main>
 
     <script>
         (() => {
-            const LANG_KEY = 'startNotes.legalLanguage';
             const THEME_KEY = 'startNotes.theme';
-            const TITLES = { ru: 'notes ― Условия использования', en: 'notes ― Terms of Use' };
-            const buttons = document.querySelectorAll('.lang-btn');
-            const sections = document.querySelectorAll('.lang-section');
-
-            function switchLang(lang) {
-                sections.forEach(s => s.classList.toggle('active', s.id === `lang-${lang}`));
-                buttons.forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
-                document.documentElement.lang = lang;
-                document.title = TITLES[lang];
-                try {
-                    localStorage.setItem(LANG_KEY, lang);
-                } catch {}
-            }
-
-            buttons.forEach(b => b.addEventListener('click', () => switchLang(b.dataset.lang)));
-
-            let saved = null;
-            try {
-                saved = localStorage.getItem(LANG_KEY);
-            } catch {}
-            if (saved !== 'ru' && saved !== 'en') {
-                saved = (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en';
-            }
-            switchLang(saved);
 
             function applyTheme() {
                 let saved = 'system';

@@ -127,11 +127,6 @@
     border-radius: var(--radius-sm);
 }
 
-.account-panel-providers .provider-icon svg {
-    width: 18px;
-    height: 18px;
-}
-
 .account-panel-providers .provider-label {
     font-size: 12px;
 }
@@ -155,10 +150,6 @@
     color: var(--accent);
     text-decoration: none;
     border-bottom: 1px dotted currentColor;
-}
-
-.account-panel-terms a:hover {
-    border-bottom: 1px solid currentColor;
 }
 
 .account-panel-user {
@@ -221,11 +212,6 @@
 
 .account-panel-actions {
     margin-top: 12px;
-}
-
-.account-panel-actions-top {
-    justify-content: flex-start;
-    margin-top: 10px;
 }
 
 .login-btn.open {
