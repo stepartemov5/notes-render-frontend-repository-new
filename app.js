@@ -5350,24 +5350,32 @@ import {
         el.settingsPanel.classList.remove('open');
         el.body.classList.remove('settings-open');
     }
-    function applyTheme(theme) {
-        const actualTheme = theme === "system"
-            ? (window.matchMedia("(prefers-color-scheme: dark)").matches
-                ? "dark"
-                : "light")
-            : theme;
-        document.documentElement.setAttribute("data-theme", actualTheme);
-        el.themeOptions.forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme));
-        try {
-            localStorage.setItem(THEME_KEY, theme);
+    function applyTheme(theme, transition = false) {
+        const update = () => {
+            const actualTheme = theme === "system"
+                ? (window.matchMedia("(prefers-color-scheme: dark)").matches
+                    ? "dark"
+                    : "light")
+                : theme;
+            document.documentElement.setAttribute("data-theme", actualTheme);
+            el.themeOptions.forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme));
+            try {
+                localStorage.setItem(THEME_KEY, theme);
+            }
+            catch (e) { }
+            const themeColor = document.querySelector('meta[name="theme-color"]');
+            if (themeColor) {
+                const panel = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim();
+                themeColor.content = panel || (actualTheme === 'dark' ? '#000000' : '#ffffff');
+            }
+            updateWelcomeThemeIcon();
+        };
+        if (transition && document.startViewTransition) {
+            document.startViewTransition(update);
         }
-        catch (e) { }
-        const themeColor = document.querySelector('meta[name="theme-color"]');
-        if (themeColor) {
-            const panel = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim();
-            themeColor.content = panel || (actualTheme === 'dark' ? '#000000' : '#ffffff');
+        else {
+            update();
         }
-        updateWelcomeThemeIcon();
     }
     function loadTheme() {
         applyTheme(themeSetting());
@@ -5429,7 +5437,7 @@ import {
         });
         menu.querySelectorAll('[data-theme-choice]').forEach(option => {
             option.addEventListener('click', () => {
-                applyTheme(option.dataset.themeChoice);
+                applyTheme(option.dataset.themeChoice, true);
                 close();
             });
         });
@@ -7190,7 +7198,7 @@ import {
         window.matchMedia("(prefers-color-scheme: dark)")
             .addEventListener("change", () => {
             if (themeSetting() === "system") {
-                applyTheme("system");
+                applyTheme("system", true);
             }
         });
         window.addEventListener("offline", showSyncNotification);
@@ -7216,7 +7224,7 @@ import {
         });
         el.settingsBtn.addEventListener('click', openSettings);
         el.closeSettingsBtn.addEventListener('click', closeSettings);
-        el.themeOptions.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme)));
+        el.themeOptions.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true)));
         document.querySelectorAll('.lang-option').forEach(btn => {
             btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
         });
