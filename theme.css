@@ -4736,3 +4736,29 @@ body.lang-out .editor > * {
         animation: none;
     }
 }
+
+
+.trash-banner-back {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--btn-bg);
+    cursor: pointer;
+    transition: background-color 0.15s var(--ease);
+}
+
+.trash-banner-back img {
+    display: block;
+    width: 18px;
+    height: 18px;
+}
+
+.trash-banner-back:hover {
+    background: var(--btn-hover);
+}
