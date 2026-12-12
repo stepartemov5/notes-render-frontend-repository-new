@@ -2649,7 +2649,7 @@ import {
         banner.className = 'trash-banner';
         banner.dataset.id = note.id;
         banner.innerHTML = `
-            <button class="trash-banner-back" type="button"><img src="left.svg"></button>
+            <button class="trash-banner-back" type="button"><span aria-hidden="true"></span></button>
             <span class="trash-banner-icon" aria-hidden="true"></span>
             <div class="trash-banner-info">
                 <strong class="trash-banner-title"></strong>
