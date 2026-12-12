@@ -5370,7 +5370,10 @@ import {
             }
             updateWelcomeThemeIcon();
         };
-        if (transition && document.startViewTransition) {
+        const canAnimateTheme = transition
+            && document.startViewTransition
+            && !window.matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches;
+        if (canAnimateTheme) {
             document.startViewTransition(update);
         }
         else {
