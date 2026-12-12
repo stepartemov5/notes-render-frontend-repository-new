@@ -711,7 +711,7 @@ import {
         const kinds = [/[\p{Ll}\p{Lo}]/u, /\p{Lu}/u, /\p{N}/u, /[^\p{L}\p{N}]/u]
             .filter(re => re.test(p)).length;
         if (p.length < 12 && kinds < 3) {
-            return t('Пароль коротковат. Надёжнее — от 12 символов или фраза из нескольких слов.');
+            return t('Пароль коротковат. Надёжнее : от 12 символов или фраза из нескольких слов.');
         }
         return '';
     }
@@ -845,7 +845,7 @@ import {
                             submitBtn.disabled = false;
                         return;
                     }
-                    setError(t('Слишком много попыток. Следующая — через {left} сек.', { left }));
+                    setError(t('Слишком много попыток. Следующая : через {left} сек.', { left }));
                     if (submitBtn)
                         submitBtn.disabled = true;
                 };
@@ -1641,7 +1641,7 @@ import {
             .sort(noteComparator());
         if (!visible.length) {
             list.appendChild(query
-                ? emptyState({ icon: 'search.svg', title: t('Здесь мимо'), compact: true })
+                ? emptyState({ icon: 'search.svg', title: t('Ничего не найдено'), compact: true })
                 : emptyState({
                     icon: 'lock.svg',
                     title: t('Секретов пока нет'),
@@ -1985,7 +1985,7 @@ import {
             pinned.forEach(n => el.pinnedNotes.appendChild(renderNoteCard(n)));
         }
         else if (query) {
-            el.pinnedNotes.appendChild(emptyState({ icon: 'search.svg', title: t('Здесь мимо'), compact: true }));
+            el.pinnedNotes.appendChild(emptyState({ icon: 'search.svg', title: t('Ничего не найдено'), compact: true }));
         }
         else {
             el.pinnedNotes.appendChild(emptyState({
@@ -1999,21 +1999,16 @@ import {
             regular.forEach(n => el.notesList.appendChild(renderNoteCard(n)));
         }
         else if (query && !pinned.length) {
-            const text = document.createDocumentFragment();
-            const q = document.createElement('span');
-            q.className = 'empty-state-query';
-            q.textContent = `«${el.searchInput.value.trim()}»`;
-            text.append(t('Искали '), q, `${searchScopeText()}${t(' — честно, везде. Пусто.')}`);
             el.notesList.appendChild(emptyState({
                 icon: 'search.svg',
-                title: t('Ничего не нашлось'),
-                text,
+                title: t('Ничего не найдено'),
+                text: '',
                 actionLabel: t('Сбросить поиск'),
                 onAction: resetSearch
             }));
         }
         else if (query) {
-            el.notesList.appendChild(emptyState({ icon: 'search.svg', title: t('Здесь мимо'), compact: true }));
+            el.notesList.appendChild(emptyState({ icon: 'search.svg', title: t('Ничего не найдено'), compact: true }));
         }
         else if (openNotesCount) {
             el.notesList.appendChild(emptyState({
@@ -2654,6 +2649,7 @@ import {
         banner.className = 'trash-banner';
         banner.dataset.id = note.id;
         banner.innerHTML = `
+            <button class="trash-banner-back" type="button"><img src="left.svg"></button>
             <span class="trash-banner-icon" aria-hidden="true"></span>
             <div class="trash-banner-info">
                 <strong class="trash-banner-title"></strong>
@@ -2666,6 +2662,7 @@ import {
             </div>
         `;
         fillTrashBanner(banner, note);
+        banner.querySelector('.trash-banner-back').addEventListener('click', closeTrashedNote);
         document.querySelector('.editor-header').before(banner);
         document.querySelector('.editor').classList.add('trash-view');
         lockTrashEditor();
@@ -2865,6 +2862,15 @@ import {
         else
             discardNoteGhosts(ghosts);
         lastRenderedNoteId = note.id;
+        renderNotesList();
+        renderTrash();
+    }
+    function closeTrashedNote() {
+        activeNoteId = pickNextNoteId();
+        removeTrashBanner();
+        el.body.classList.remove('editor-fullscreen');
+        updateFullscreenIcon();
+        renderEditor();
         renderNotesList();
         renderTrash();
     }
@@ -3742,7 +3748,7 @@ import {
         }
         card.querySelector('.account-panel-title').textContent = options.title || t('Вход без церемоний');
         card.querySelector('.account-panel-text').textContent =
-            options.text || t('Выберите способ входа. При первом входе аккаунт создастся автоматически — без анкет и лишних шагов.');
+            options.text || t('Выберите способ входа. При первом входе аккаунт создастся автоматически : без анкет и лишних шагов.');
         bindProviderButtons(card);
         card.querySelector('[data-provider]').focus();
     }
