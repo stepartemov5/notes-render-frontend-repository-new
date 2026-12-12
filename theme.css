@@ -4746,19 +4746,25 @@ body.lang-out .editor > * {
     width: 36px;
     height: 36px;
     padding: 0;
-    border: 0;
+    border: 1px solid var(--border);
     border-radius: var(--radius-sm);
-    background: var(--btn-bg);
+    background: var(--background);
+    color: var(--text);
     cursor: pointer;
-    transition: background-color 0.15s var(--ease);
+    transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), color 0.15s var(--ease);
 }
 
-.trash-banner-back img {
+.trash-banner-back span {
     display: block;
     width: 18px;
     height: 18px;
+    background-color: currentColor;
+    -webkit-mask: url('left.svg') center / contain no-repeat;
+    mask: url('left.svg') center / contain no-repeat;
 }
 
 .trash-banner-back:hover {
-    background: var(--btn-hover);
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+    color: var(--text);
 }
