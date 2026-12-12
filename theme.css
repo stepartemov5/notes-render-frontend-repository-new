@@ -4739,7 +4739,7 @@ body.lang-out .editor > * {
 
 
 .trash-banner-back {
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: center;
     flex: 0 0 36px;
@@ -4767,4 +4767,11 @@ body.lang-out .editor > * {
     border-color: var(--accent);
     background: var(--accent-subtle);
     color: var(--text);
+}
+
+
+@media (max-width: 760px) {
+    .trash-banner-back {
+        display: flex;
+    }
 }
