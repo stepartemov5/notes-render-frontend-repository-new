@@ -506,5 +506,10 @@ const EN = {
     "одна заметка может стать началом чего-то большего.": "One note can be the start of something bigger.",
     "начать пользоваться": "Get started",
     "личное пространство": "A personal space",
-    "Выберите способ входа. Аккаунт создаётся автоматически при первом входе.": "Choose a sign-in method. An account is created automatically the first time you sign in."
+    "Выберите способ входа. Аккаунт создаётся автоматически при первом входе.": "Choose a sign-in method. An account is created automatically the first time you sign in.",
+    "Шифрование происходит прямо в браузере. Введите короткую фразу и посмотрите, как выглядит шифротекст после шифрования.": "Encryption happens right in your browser. Enter a short phrase and see what the ciphertext looks like.",
+    "результат шифрования": "Encryption result",
+    "текст обрабатывается в браузере": "Text is processed in your browser",
+    "пример зашифрованного представления": "An example of encrypted data",
+    "В секретном хранилище заметки шифруются алгоритмом AES-256-GCM. Незашифрованный ключ остаётся в браузере, а на сервер отправляется его защищённая паролем копия. Для быстрого входа можно добавить passkey, если устройство его поддерживает.": "Notes in the secret vault are encrypted with AES-256-GCM. The unencrypted key stays in your browser; the server receives a copy wrapped with a password-derived key. Add a passkey for quicker access when your device supports it."
 };
