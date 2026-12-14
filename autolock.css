@@ -130,3 +130,127 @@
 .wheel-scroller:focus-visible + .wheel-unit {
     color: var(--accent);
 }
+
+#autoLockPicker.autolock-menu {
+    z-index: 3;
+}
+
+#autoLockPicker.open {
+    z-index: 20;
+}
+
+#autoLockPicker .autolock-select {
+    min-width: 112px;
+    height: 38px;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 0 11px 0 13px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--panel);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+#autoLockPicker .autolock-select:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+#autoLockPicker.open .autolock-select {
+    border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+    background: var(--accent-subtle);
+    box-shadow: none;
+}
+
+#autoLockPicker .autolock-select-arrow {
+    flex: 0 0 11px;
+    width: 11px;
+    height: 11px;
+    opacity: 0.62;
+    transition: transform 0.24s var(--ease), opacity 0.2s var(--ease);
+}
+
+#autoLockPicker.open .autolock-select-arrow {
+    opacity: 1;
+}
+
+#autoLockPicker .autolock-list {
+    top: calc(100% + 8px);
+    right: 0;
+    width: 176px;
+    min-width: 176px;
+    max-height: min(300px, 45vh);
+    overflow-y: auto;
+    gap: 3px;
+    padding: 6px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: var(--panel);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-5px) scale(0.985);
+    transform-origin: top right;
+    transition: opacity 0.2s var(--ease), transform 0.24s var(--ease), visibility 0.24s;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+#autoLockPicker.open .autolock-list {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+#autoLockPicker .autolock-list .theme-menu-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 37px;
+    height: 37px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: left;
+    transition: background-color 0.17s var(--ease), color 0.17s var(--ease);
+}
+
+#autoLockPicker .autolock-list .theme-menu-option.active {
+    background: var(--accent-subtle);
+    color: var(--accent);
+    font-weight: 700;
+}
+
+#autoLockPicker .autolock-list .theme-menu-option:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    #autoLockPicker .autolock-list .theme-menu-option:hover {
+        background: var(--accent-subtle);
+        color: var(--text);
+    }
+
+    #autoLockPicker .autolock-select:hover {
+        border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #autoLockPicker .autolock-select,
+    #autoLockPicker .autolock-select-arrow,
+    #autoLockPicker .autolock-list,
+    #autoLockPicker .autolock-list .theme-menu-option {
+        transition: none;
+    }
+}
+
