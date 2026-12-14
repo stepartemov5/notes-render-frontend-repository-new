@@ -244,7 +244,7 @@
                         <div>
                             <span class="welcome-section-kicker">конфиденциальность</span>
                             <h2 class="welcome-section-title">личное остаётся личным.</h2>
-                            <p class="welcome-section-text">Шифрование происходит прямо в браузере. Введите короткую фразу и посмотрите, что именно отправляется на сервер.</p>
+                            <p class="welcome-section-text">Шифрование происходит прямо в браузере. Введите короткую фразу и посмотрите, как выглядит шифротекст после шифрования.</p>
                         </div>
                         <span class="welcome-demo-index">02 / 02</span>
                     </div>
@@ -252,17 +252,17 @@
                         <div class="cipher-pane">
                             <span class="cipher-label">исходный текст</span>
                             <textarea class="cipher-input" rows="4" maxlength="80" spellcheck="false" placeholder="Введите короткую фразу"></textarea>
-                            <span class="cipher-pane-caption">текст остаётся на этой стороне</span>
+                            <span class="cipher-pane-caption">текст обрабатывается в браузере</span>
                         </div>
                         <span class="cipher-arrow"><span class="security-lock"></span></span>
                         <div class="cipher-pane cipher-pane-out">
-                            <span class="cipher-label">зашифрованные данные</span>
+                            <span class="cipher-label">результат шифрования</span>
                             <div class="cipher-output" data-placeholder="здесь появится шифр"></div>
-                            <span class="cipher-pane-caption">на сервер отправляется шифротекст</span>
+                            <span class="cipher-pane-caption">пример зашифрованного представления</span>
                         </div>
                     </div>
                     <p class="cipher-limit" hidden>Войдите, чтобы продолжить писать.</p>
-                    <p class="cipher-note">В секретном хранилище заметки шифруются алгоритмом AES-256-GCM. Ключ заметок защищается паролем и не отправляется на сервер. Для быстрого входа можно добавить passkey, если устройство его поддерживает.</p>
+                    <p class="cipher-note">В секретном хранилище заметки шифруются алгоритмом AES-256-GCM. Незашифрованный ключ остаётся в браузере, а на сервер отправляется его защищённая паролем копия. Для быстрого входа можно добавить passkey, если устройство его поддерживает.</p>
                 </section>
 
                 <section class="welcome-closing">
