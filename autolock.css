@@ -41,10 +41,10 @@
     justify-content: space-between;
     gap: 12px;
     width: 100%;
-    height: 38px;
-    padding: 0 11px 0 13px;
+    height: 39px;
+    padding: 0 12px 0 14px;
     border: 1px solid var(--border);
-    border-radius: 11px;
+    border-radius: 12px;
     background: var(--panel);
     color: var(--text);
     font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -53,7 +53,6 @@
     font-variant-numeric: tabular-nums;
     text-align: left;
     white-space: nowrap;
-    box-shadow: var(--shadow-sm);
     cursor: pointer;
     transition:
         border-color 0.2s var(--ease),
@@ -68,7 +67,6 @@
 
 .autolock-menu.open .autolock-select {
     background: var(--accent-subtle);
-    box-shadow: none;
 }
 
 .autolock-select:focus-visible {
@@ -83,11 +81,11 @@
 }
 
 .autolock-select-arrow {
-    flex: 0 0 11px;
-    width: 11px;
-    height: 11px;
+    flex: 0 0 10px;
+    width: 10px;
+    height: 10px;
     background-color: currentColor;
-    opacity: 0.62;
+    opacity: 0.58;
     -webkit-mask: url('arrowdown.svg') center / contain no-repeat;
     mask: url('arrowdown.svg') center / contain no-repeat;
     transition: transform 0.22s var(--ease), opacity 0.2s var(--ease);
@@ -100,28 +98,24 @@
 
 .autolock-list {
     position: absolute;
-    top: calc(100% + 7px);
+    top: calc(100% + 9px);
     right: 0;
     z-index: 20;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    width: 184px;
-    min-width: 184px;
-    padding: 6px;
+    width: 226px;
+    padding: 10px;
     border: 1px solid var(--border);
-    border-radius: 13px;
+    border-radius: 15px;
     background: var(--panel);
     box-shadow: var(--shadow-md);
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transform: translateY(-5px) scale(0.985);
+    transform: translateY(-6px) scale(0.975);
     transform-origin: top right;
     transition:
-        opacity 0.18s var(--ease),
-        transform 0.22s var(--ease),
-        visibility 0s linear 0.22s;
+        opacity 0.2s var(--ease),
+        transform 0.24s var(--ease),
+        visibility 0s linear 0.24s;
 }
 
 .autolock-menu.open .autolock-list {
@@ -130,8 +124,8 @@
     pointer-events: auto;
     transform: none;
     transition:
-        opacity 0.18s var(--ease),
-        transform 0.22s var(--ease),
+        opacity 0.2s var(--ease),
+        transform 0.24s var(--ease),
         visibility 0s;
 }
 
@@ -142,50 +136,70 @@
     transform: translateY(-4px) scale(0.985);
 }
 
+.autolock-list-heading {
+    padding: 2px 4px 9px;
+    color: var(--desc);
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    text-transform: uppercase;
+}
+
+.autolock-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+}
+
 .autolock-option {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    width: 100%;
+    gap: 5px;
+    min-width: 0;
     min-height: 37px;
-    padding: 0 10px 0 11px;
-    border: 0;
-    border-radius: 8px;
-    background: transparent;
+    padding: 0 9px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: var(--background);
     color: var(--text);
     font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    font-size: 12.5px;
-    font-weight: 550;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
     text-align: left;
+    white-space: nowrap;
     cursor: pointer;
     transition:
         color 0.16s var(--ease),
-        background-color 0.16s var(--ease);
+        background-color 0.16s var(--ease),
+        border-color 0.16s var(--ease);
 }
 
 .autolock-option:hover,
 .autolock-option.active {
+    border-color: color-mix(in srgb, var(--accent) 24%, transparent);
     background: var(--accent-subtle);
     color: var(--accent);
 }
 
 .autolock-option.active {
-    font-weight: 700;
+    font-weight: 750;
 }
 
 .autolock-option:focus-visible {
     outline: 2px solid var(--accent);
-    outline-offset: -2px;
+    outline-offset: 1px;
 }
 
 .autolock-option-check {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 15px;
-    width: 15px;
-    height: 15px;
+    flex: 0 0 13px;
+    width: 13px;
+    height: 13px;
     color: var(--accent);
     opacity: 0;
     transition: opacity 0.16s var(--ease);
@@ -205,6 +219,16 @@
     opacity: 1;
 }
 
+.autolock-list-foot {
+    margin-top: 9px;
+    padding: 8px 4px 1px;
+    border-top: 1px solid var(--border);
+    color: var(--desc);
+    font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
 .autolock-inner:has(.autolock-menu.open),
 .autolock-inner:has(.autolock-menu.closing) {
     overflow: visible;
@@ -217,8 +241,7 @@
     }
 
     .autolock-list {
-        width: 176px;
-        min-width: 176px;
+        width: 210px;
     }
 }
 
