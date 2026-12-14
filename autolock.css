@@ -101,7 +101,7 @@
     top: calc(100% + 9px);
     right: 0;
     z-index: 20;
-    width: 226px;
+    width: 232px;
     padding: 10px;
     border: 1px solid var(--border);
     border-radius: 15px;
@@ -149,43 +149,47 @@
 .autolock-options {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 5px;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--background);
 }
 
 .autolock-option {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     gap: 5px;
     min-width: 0;
-    min-height: 37px;
-    padding: 0 9px;
-    border: 1px solid transparent;
-    border-radius: 9px;
-    background: var(--background);
-    color: var(--text);
+    min-height: 35px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--desc);
     font-family: 'Manrope', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     font-size: 12px;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
-    text-align: left;
+    text-align: center;
     white-space: nowrap;
     cursor: pointer;
     transition:
-        color 0.16s var(--ease),
-        background-color 0.16s var(--ease),
-        border-color 0.16s var(--ease);
+        color 0.2s var(--ease),
+        background-color 0.2s var(--ease),
+        box-shadow 0.2s var(--ease);
 }
 
 .autolock-option:hover,
 .autolock-option.active {
-    border-color: color-mix(in srgb, var(--accent) 24%, transparent);
-    background: var(--accent-subtle);
-    color: var(--accent);
+    background: var(--panel);
+    color: var(--text);
 }
 
 .autolock-option.active {
-    font-weight: 750;
+    box-shadow: var(--shadow-sm);
+    font-weight: 700;
 }
 
 .autolock-option:focus-visible {
