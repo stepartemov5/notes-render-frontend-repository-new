@@ -315,13 +315,17 @@ import {
                 <span class="autolock-select-value"></span>
                 <span class="autolock-select-arrow"></span>
             </button>
-            <div class="theme-menu-list autolock-list" role="menu" aria-label="Время до автоблокировки">
-                ${AUTO_LOCK_PRESETS.map(minutes => `
-                    <button type="button" class="theme-menu-option autolock-option" role="menuitemradio" aria-checked="false" data-minutes="${minutes}">
-                        <span class="autolock-option-label">${formatDuration(minutes)}</span>
-                        <span class="autolock-option-check"></span>
-                    </button>
-                `).join('')}
+            <div class="autolock-list" role="menu" aria-label="Время до автоблокировки">
+                <div class="autolock-list-heading">закрывать через</div>
+                <div class="autolock-options">
+                    ${AUTO_LOCK_PRESETS.map(minutes => `
+                        <button type="button" class="autolock-option" role="menuitemradio" aria-checked="false" data-minutes="${minutes}">
+                            <span class="autolock-option-label">${formatDuration(minutes)}</span>
+                            <span class="autolock-option-check"></span>
+                        </button>
+                    `).join('')}
+                </div>
+                <div class="autolock-list-foot">изменения сохраняются автоматически</div>
             </div>
         `;
         updateAutoLockSummary();
@@ -5404,10 +5408,10 @@ import {
             updateWelcomeThemeIcon();
         };
         const canAnimateTheme = transition
-            && document.startViewTransition
-            && !window.matchMedia("(max-width: 760px), (prefers-reduced-motion: reduce)").matches;
+            && typeof document.startViewTransition === 'function'
+            && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (canAnimateTheme) {
-            document.startViewTransition(update);
+            document.startViewTransition(() => update());
         }
         else {
             update();
