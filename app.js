@@ -213,11 +213,10 @@ import {
         return t('{h} ч {m} мин', { h, m });
     }
     function updateAutoLockSummary() {
-        const value = document.querySelector('#autoLockPicker .autolock-select-value');
-        if (value)
-            value.textContent = formatDuration(autoLockSettings.minutes);
         document.querySelectorAll('#autoLockPicker [data-minutes]').forEach(option => {
-            option.classList.toggle('active', Number(option.dataset.minutes) === autoLockSettings.minutes);
+            const selected = Number(option.dataset.minutes) === autoLockSettings.minutes;
+            option.classList.toggle('active', selected);
+            option.setAttribute('aria-pressed', String(selected));
         });
     }
     function setupAutoLockSettings() {
@@ -232,45 +231,22 @@ import {
             body.classList.toggle('open', autoLockSettings.enabled);
         };
         renderAutoLockPresets();
-        let detach = null;
-        let closingTimer = null;
-        const close = () => {
-            if (picker.classList.contains('open')) {
-                picker.classList.add('closing');
-                window.clearTimeout(closingTimer);
-                closingTimer = window.setTimeout(() => picker.classList.remove('closing'), 320);
-            }
-            picker.classList.remove('open');
-            if (detach) {
-                detach();
-                detach = null;
-            }
-        };
         picker.addEventListener('click', e => {
-            if (e.target.closest('.autolock-select')) {
-                if (picker.classList.contains('open')) {
-                    close();
-                    return;
-                }
-                picker.classList.add('open');
-                detach = closeMenuOnOutside(picker, close);
-                return;
-            }
             const option = e.target.closest('[data-minutes]');
             if (!option)
                 return;
-            autoLockSettings.minutes = Number(option.dataset.minutes);
+            const minutes = Number(option.dataset.minutes);
+            if (!AUTO_LOCK_PRESETS.includes(minutes) || minutes === autoLockSettings.minutes)
+                return;
+            autoLockSettings.minutes = minutes;
             saveAutoLockSettings();
             updateAutoLockSummary();
-            close();
         });
         applyToggleState();
         toggle.addEventListener('click', () => {
             autoLockSettings.enabled = !autoLockSettings.enabled;
             applyToggleState();
             saveAutoLockSettings();
-            if (!autoLockSettings.enabled)
-                close();
         });
     }
     function renderAutoLockPresets() {
@@ -278,15 +254,10 @@ import {
         if (!picker)
             return;
         picker.innerHTML = `
-            <button type="button" class="autolock-select">
-                <span class="autolock-select-value"></span>
-                <span class="autolock-select-arrow"></span>
-            </button>
-            <div class="theme-menu-list autolock-list">
+            <div class="autolock-choices" role="group" aria-label="Время до автоблокировки">
                 ${AUTO_LOCK_PRESETS.map(minutes => `
-                    <button type="button" class="theme-menu-option" data-minutes="${minutes}">
-                        <span>${formatDuration(minutes)}</span>
-                        <span class="theme-menu-check"></span>
+                    <button type="button" class="autolock-choice" data-minutes="${minutes}" aria-pressed="false">
+                        ${formatDuration(minutes)}
                     </button>
                 `).join('')}
             </div>
