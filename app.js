@@ -213,16 +213,13 @@ import {
         return t('{h} ч {m} мин', { h, m });
     }
     function updateAutoLockSummary() {
-        const scroller = $('#autoLockPicker .wheel-scroller');
-        if (!scroller)
-            return;
-        const item = scroller.querySelector('.wheel-item');
-        const itemHeight = item ? item.offsetHeight : 36;
-        const index = Math.max(0, Math.min(AUTO_LOCK_PRESETS.length - 1, Math.round(scroller.scrollTop / itemHeight)));
-        scroller.querySelectorAll('.wheel-item').forEach((option, optionIndex) => {
-            const selected = optionIndex === index;
-            option.classList.toggle('is-selected', selected);
-            option.setAttribute('aria-selected', String(selected));
+        const value = $('#autoLockPicker .autolock-select-value');
+        if (value)
+            value.textContent = formatDuration(autoLockSettings.minutes);
+        document.querySelectorAll('#autoLockPicker [data-minutes]').forEach(option => {
+            const selected = Number(option.dataset.minutes) === autoLockSettings.minutes;
+            option.classList.toggle('active', selected);
+            option.setAttribute('aria-checked', String(selected));
         });
     }
     function setupAutoLockSettings() {
@@ -231,63 +228,82 @@ import {
         const picker = $('#autoLockPicker');
         if (!toggle || !body || !picker)
             return;
+        const select = picker.querySelector('.autolock-select');
         const applyToggleState = () => {
             toggle.classList.toggle('active', autoLockSettings.enabled);
             toggle.setAttribute('aria-pressed', String(autoLockSettings.enabled));
             body.classList.toggle('open', autoLockSettings.enabled);
         };
         renderAutoLockPresets();
-        const scroller = picker.querySelector('.wheel-scroller');
-        let settleTimer = null;
-        const saveWheelValue = () => {
-            updateAutoLockSummary();
-            const item = scroller.querySelector('.wheel-item');
-            const itemHeight = item ? item.offsetHeight : 36;
-            const index = Math.max(0, Math.min(AUTO_LOCK_PRESETS.length - 1, Math.round(scroller.scrollTop / itemHeight)));
-            const minutes = AUTO_LOCK_PRESETS[index];
-            if (minutes === autoLockSettings.minutes)
+        let detach = null;
+        let closingTimer = null;
+        const close = () => {
+            if (picker.classList.contains('open')) {
+                picker.classList.add('closing');
+                window.clearTimeout(closingTimer);
+                closingTimer = window.setTimeout(() => picker.classList.remove('closing'), 260);
+            }
+            picker.classList.remove('open');
+            select.setAttribute('aria-expanded', 'false');
+            if (detach) {
+                detach();
+                detach = null;
+            }
+        };
+        picker.addEventListener('click', e => {
+            if (e.target.closest('.autolock-select')) {
+                if (picker.classList.contains('open')) {
+                    close();
+                    return;
+                }
+                window.clearTimeout(closingTimer);
+                picker.classList.remove('closing');
+                picker.classList.add('open');
+                select.setAttribute('aria-expanded', 'true');
+                detach = closeMenuOnOutside(picker, close);
+                return;
+            }
+            const option = e.target.closest('[data-minutes]');
+            if (!option)
+                return;
+            const minutes = Number(option.dataset.minutes);
+            if (!AUTO_LOCK_PRESETS.includes(minutes))
                 return;
             autoLockSettings.minutes = minutes;
             saveAutoLockSettings();
-        };
-        scroller.addEventListener('scroll', () => {
             updateAutoLockSummary();
-            window.clearTimeout(settleTimer);
-            settleTimer = window.setTimeout(saveWheelValue, 160);
-        }, { passive: true });
-        scroller.addEventListener('click', e => {
-            const option = e.target.closest('.wheel-item');
-            if (!option)
-                return;
-            const itemHeight = option.offsetHeight || 36;
-            const index = Number(option.dataset.index);
-            scroller.scrollTo({
-                top: index * itemHeight,
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-            });
+            close();
+            select.focus();
         });
-        scroller.addEventListener('keydown', e => {
-            if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key))
+        picker.addEventListener('keydown', e => {
+            if (!picker.classList.contains('open'))
+                return;
+            const options = [...picker.querySelectorAll('[data-minutes]')];
+            const current = options.indexOf(document.activeElement);
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopPropagation();
+                close();
+                select.focus();
+                return;
+            }
+            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key))
                 return;
             e.preventDefault();
-            const item = scroller.querySelector('.wheel-item');
-            const itemHeight = item ? item.offsetHeight : 36;
-            const current = Math.round(scroller.scrollTop / itemHeight);
             const next = e.key === 'Home'
                 ? 0
                 : e.key === 'End'
-                    ? AUTO_LOCK_PRESETS.length - 1
-                    : Math.max(0, Math.min(AUTO_LOCK_PRESETS.length - 1, current + (e.key === 'ArrowDown' ? 1 : -1)));
-            scroller.scrollTo({
-                top: next * itemHeight,
-                behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-            });
+                    ? options.length - 1
+                    : Math.max(0, Math.min(options.length - 1, (current < 0 ? 0 : current) + (e.key === 'ArrowDown' ? 1 : -1)));
+            options[next].focus();
         });
         applyToggleState();
         toggle.addEventListener('click', () => {
             autoLockSettings.enabled = !autoLockSettings.enabled;
             applyToggleState();
             saveAutoLockSettings();
+            if (!autoLockSettings.enabled)
+                close();
         });
     }
     function renderAutoLockPresets() {
@@ -295,23 +311,19 @@ import {
         if (!picker)
             return;
         picker.innerHTML = `
-            <div class="wheel-picker">
-                <div class="wheel-scroller" role="listbox" tabindex="0" aria-label="Время до автоблокировки">
-                    <div class="wheel-track">
-                        ${AUTO_LOCK_PRESETS.map((minutes, index) => `
-                            <div class="wheel-item" role="option" aria-selected="false" data-index="${index}">
-                                ${formatDuration(minutes)}
-                            </div>
-                        `).join('')}
-                    </div>
-                </div>
+            <button type="button" class="autolock-select" aria-haspopup="menu" aria-expanded="false">
+                <span class="autolock-select-value"></span>
+                <span class="autolock-select-arrow"></span>
+            </button>
+            <div class="theme-menu-list autolock-list" role="menu" aria-label="Время до автоблокировки">
+                ${AUTO_LOCK_PRESETS.map(minutes => `
+                    <button type="button" class="theme-menu-option autolock-option" role="menuitemradio" aria-checked="false" data-minutes="${minutes}">
+                        <span class="autolock-option-label">${formatDuration(minutes)}</span>
+                        <span class="autolock-option-check"></span>
+                    </button>
+                `).join('')}
             </div>
         `;
-        const scroller = picker.querySelector('.wheel-scroller');
-        const item = scroller.querySelector('.wheel-item');
-        const itemHeight = item ? item.offsetHeight : 36;
-        const selectedIndex = Math.max(0, AUTO_LOCK_PRESETS.indexOf(autoLockSettings.minutes));
-        scroller.scrollTop = selectedIndex * itemHeight;
         updateAutoLockSummary();
     }
     const COLLAPSE_KEY = 'startNotes.collapsed';
