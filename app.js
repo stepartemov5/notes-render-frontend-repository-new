@@ -228,13 +228,13 @@ import {
         const picker = $('#autoLockPicker');
         if (!toggle || !body || !picker)
             return;
-        const select = picker.querySelector('.autolock-select');
         const applyToggleState = () => {
             toggle.classList.toggle('active', autoLockSettings.enabled);
             toggle.setAttribute('aria-pressed', String(autoLockSettings.enabled));
             body.classList.toggle('open', autoLockSettings.enabled);
         };
         renderAutoLockPresets();
+        const select = picker.querySelector('.autolock-select');
         let detach = null;
         let closingTimer = null;
         const close = () => {
