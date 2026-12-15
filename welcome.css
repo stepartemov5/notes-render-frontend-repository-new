@@ -187,6 +187,8 @@
     border: 1px solid var(--border, #e5e8ec);
     border-radius: 13px;
     background: var(--panel, #fff);
+    box-shadow: var(--shadow-md);
+    transform-origin: var(--arrow-x, 50%) 0;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-4px);
@@ -324,7 +326,7 @@
 .welcome-footer {
     grid-column: 1;
     width: calc(100% - var(--w-gutter) * 2);
-    max-width: 780px;
+    max-width: 1120px;
     margin-left: var(--w-gutter);
 }
 
