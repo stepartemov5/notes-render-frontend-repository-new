@@ -4520,7 +4520,7 @@ body.lang-out .editor > * {
 .brand-mark .santa-hat {
     position: absolute;
     top: -10px;
-    right: -10px;
+    right: -1px;
     z-index: 2;
     width: 29px;
     height: 21px;
