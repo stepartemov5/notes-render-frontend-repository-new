@@ -1,4 +1,4 @@
-const CACHE = "startNotes-v8";
+const CACHE = "startNotes-v9";
 
 const SHELL = [
     "./",
@@ -15,6 +15,7 @@ const SHELL = [
     "welcome.css",
     "account-panel.css",
     "autolock.css",
+    "santa-hat.svg",
     "manifest.json"
 ];
 
