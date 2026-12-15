@@ -4504,14 +4504,16 @@ body.lang-out .editor > * {
 }
 
 
-.sidebar-header.app-header {
+.sidebar-top > .app-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    width: 100%;
+    min-height: 32px;
 }
 
-.sidebar-header .brand-mark {
+.sidebar-top > .app-header .brand-mark {
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -4520,7 +4522,7 @@ body.lang-out .editor > * {
     text-decoration: none;
 }
 
-.sidebar-header .brand-badge {
+.sidebar-top > .app-header .brand-badge {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -4530,13 +4532,13 @@ body.lang-out .editor > * {
     height: 28px;
 }
 
-.sidebar-header .brand-icon {
+.sidebar-top > .app-header .brand-icon {
     width: 28px;
     height: 28px;
     flex-shrink: 0;
 }
 
-.sidebar-header .brand-name {
+.sidebar-top > .app-header .brand-name {
     font-size: 16px;
     font-weight: 700;
     font-family: 'PT Root UI', sans-serif;
@@ -4546,14 +4548,25 @@ body.lang-out .editor > * {
     user-select: none;
 }
 
-.sidebar-header .auth-bar {
+.sidebar-top > .app-header .auth-bar {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-left: auto;
 }
 
-.sidebar-header .brand-badge .santa-hat {
+.sidebar-top > .app-header .header-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: var(--radius-sm);
+}
+
+.sidebar-top > .app-header .brand-badge .santa-hat {
     position: absolute;
     top: -10px;
     right: -1px;
