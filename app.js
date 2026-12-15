@@ -5440,7 +5440,23 @@ import {
         if (!menu)
             return;
         const button = menu.querySelector('.theme-menu-btn');
+        const list = menu.querySelector('.theme-menu-list');
         let detach = null;
+        const positionArrow = () => {
+            const buttonRect = button.getBoundingClientRect();
+            const listRect = list.getBoundingClientRect();
+            const center = buttonRect.left + buttonRect.width / 2 - listRect.left;
+            const offset = Math.max(12, Math.min(listRect.width - 12, center));
+            list.style.setProperty('--arrow-x', `${offset}px`);
+        };
+        button.addEventListener('transitionend', event => {
+            if (event.target.classList.contains('theme-menu-label'))
+                positionArrow();
+        });
+        window.addEventListener('resize', () => {
+            if (menu.classList.contains('open'))
+                positionArrow();
+        });
         const close = () => {
             menu.classList.remove('open');
             if (detach) {
@@ -5454,6 +5470,8 @@ import {
                 return;
             }
             menu.classList.add('open');
+            positionArrow();
+            window.requestAnimationFrame(positionArrow);
             detach = closeMenuOnOutside(menu, close);
         });
         menu.querySelectorAll('[data-theme-choice]').forEach(option => {
