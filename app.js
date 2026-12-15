@@ -6033,6 +6033,7 @@ import {
     const DRAFT_TAGS = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'S', 'STRIKE', 'U', 'UL', 'OL', 'LI', 'SPAN', 'PRE', 'CODE']);
     function sanitizeDraft(html) {
         const doc = new DOMParser().parseFromString(`<body>${html || ''}</body>`, 'text/html');
+        doc.body.querySelectorAll('.welcome-demo-code-copy').forEach(button => button.remove());
         const clean = node => {
             [...node.childNodes].forEach(child => {
                 if (child.nodeType === Node.TEXT_NODE)
@@ -6154,6 +6155,28 @@ import {
         const name = root.querySelector('.welcome-demo-name');
         const body = root.querySelector('.welcome-demo-body');
         const cipherInput = $('#welcomeSecurity .cipher-input');
+        const addDemoCodeCopy = pre => {
+            if (pre.querySelector('.welcome-demo-code-copy'))
+                return;
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'welcome-demo-code-copy';
+            button.contentEditable = 'false';
+            button.innerHTML = '<span class="code-copy-icon"></span>';
+            button.addEventListener('mousedown', event => event.preventDefault());
+            button.addEventListener('click', async event => {
+                event.preventDefault();
+                event.stopPropagation();
+                const code = pre.querySelector('code');
+                const ok = await copyPlainText(code ? code.textContent : pre.textContent);
+                button.classList.toggle('copied', ok);
+                button.classList.toggle('failed', !ok);
+                clearTimeout(button.copyResetTimer);
+                button.copyResetTimer = setTimeout(() => button.classList.remove('copied', 'failed'), 1500);
+            });
+            pre.appendChild(button);
+        };
+        const syncDemoCodeCopy = () => body.querySelectorAll('pre').forEach(addDemoCodeCopy);
         const isWelcomeEditing = target =>
             target === name || target === body || target === cipherInput;
         const setDemoEditing = editing => {
@@ -6174,6 +6197,7 @@ import {
         if (!draftIsEmpty(draft)) {
             name.value = draft.title;
             body.innerHTML = draft.content;
+            syncDemoCodeCopy();
             clampDemoBody(body);
             root.classList.add('has-draft');
         }
@@ -6308,6 +6332,7 @@ import {
                     toggleDemoCode();
                 else
                     document.execCommand(cmd, false, null);
+                syncDemoCodeCopy();
                 updateButtons();
                 save();
             });
