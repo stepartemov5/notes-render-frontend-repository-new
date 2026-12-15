@@ -2253,8 +2253,8 @@
 }
 
 .welcome-demo-code-copy.copied {
-    color: var(--accent);
-    border-color: var(--accent);
+    color: var(--desc, #777);
+    border-color: var(--border, #e1e3e6);
 }
 
 .welcome-demo-code-copy.copied .code-copy-icon {
