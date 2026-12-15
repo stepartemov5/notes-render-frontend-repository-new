@@ -2247,11 +2247,6 @@
     transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 
-.welcome-demo-code-copy:hover {
-    color: var(--text, #1d2024);
-    border-color: var(--accent);
-}
-
 .welcome-demo-code-copy .code-copy-icon {
     width: 14px;
     height: 14px;
