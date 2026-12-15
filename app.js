@@ -6030,7 +6030,7 @@ import {
     }
     const DRAFT_KEY = 'startNotes.welcomeDraft';
     const DEMO_LIMIT = 25;
-    const DRAFT_TAGS = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'S', 'STRIKE', 'U', 'UL', 'OL', 'LI', 'SPAN']);
+    const DRAFT_TAGS = new Set(['P', 'DIV', 'BR', 'B', 'STRONG', 'I', 'EM', 'S', 'STRIKE', 'U', 'UL', 'OL', 'LI', 'SPAN', 'PRE', 'CODE']);
     function sanitizeDraft(html) {
         const doc = new DOMParser().parseFromString(`<body>${html || ''}</body>`, 'text/html');
         const clean = node => {
@@ -6204,6 +6204,8 @@ import {
                         active = !!(sel.anchorNode.parentElement || sel.anchorNode).closest('.checklist-item');
                     else if (cmd === 'insertUnorderedList')
                         active = !!(sel.anchorNode.parentElement || sel.anchorNode).closest('ul:not(.checklist)');
+                    else if (cmd === 'code')
+                        active = !!(sel.anchorNode.parentElement || sel.anchorNode).closest('pre');
                     else {
                         try {
                             active = document.queryCommandState(cmd);
@@ -6254,15 +6256,56 @@ import {
             block.replaceWith(list);
             placeCursorAtEnd(li.querySelector('.checklist-text'));
         };
+        const toggleDemoCode = () => {
+            const sel = window.getSelection();
+            if (!sel || !sel.rangeCount || !body.contains(sel.anchorNode))
+                return;
+            const anchor = sel.anchorNode.nodeType === Node.TEXT_NODE ? sel.anchorNode.parentElement : sel.anchorNode;
+            const existing = anchor.closest('pre');
+            if (existing && body.contains(existing)) {
+                const paragraph = document.createElement('p');
+                paragraph.textContent = existing.textContent || '';
+                if (!paragraph.textContent)
+                    paragraph.innerHTML = '<br>';
+                existing.replaceWith(paragraph);
+                placeCursorAtEnd(paragraph);
+                return;
+            }
+            let block = anchor === body ? null : anchor.closest('p, div');
+            if (!block || !body.contains(block) || block === body) {
+                block = document.createElement('p');
+                const loose = sel.anchorNode.nodeType === Node.TEXT_NODE && sel.anchorNode.parentElement === body ? sel.anchorNode : null;
+                if (loose) {
+                    loose.before(block);
+                    block.appendChild(loose);
+                }
+                else {
+                    block.innerHTML = '<br>';
+                    body.appendChild(block);
+                }
+            }
+            const pre = document.createElement('pre');
+            const code = document.createElement('code');
+            code.innerHTML = block.innerHTML || '<br>';
+            pre.appendChild(code);
+            block.replaceWith(pre);
+            const next = document.createElement('p');
+            next.innerHTML = '<br>';
+            pre.after(next);
+            placeCursorAtEnd(code);
+        };
         root.querySelectorAll('[data-demo]').forEach(btn => {
             btn.addEventListener('mousedown', e => e.preventDefault());
             btn.addEventListener('click', () => {
-                if (!body.contains(window.getSelection().anchorNode))
+                const sel = window.getSelection();
+                if (!sel || !sel.rangeCount || !body.contains(sel.anchorNode))
                     placeCursorAtEnd(body.lastElementChild || body);
                 body.focus();
                 const cmd = btn.dataset.demo;
                 if (cmd === 'checklist')
                     toggleDemoChecklist();
+                else if (cmd === 'code')
+                    toggleDemoCode();
                 else
                     document.execCommand(cmd, false, null);
                 updateButtons();
