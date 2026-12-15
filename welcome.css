@@ -450,10 +450,6 @@
     border: 1px solid color-mix(in srgb, var(--accent) 14%, var(--border, #e5e8ec));
     border-radius: 16px;
     background: var(--background, #f7f8fa);
-    box-shadow:
-        0 1px 0 color-mix(in srgb, var(--text) 4%, transparent),
-        0 28px 56px -30px color-mix(in srgb, var(--accent) 34%, transparent),
-        0 12px 24px -16px color-mix(in srgb, var(--text) 22%, transparent);
     transform-origin: 50% 0;
 }
 
