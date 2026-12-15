@@ -448,7 +448,7 @@ const EN = {
     "Кнопка рядом с поиском: по созданию, изменению или названию.": "The button next to search: by creation date, last edit or title.",
     "Копирование кода": "Copying code",
     "У блока кода появилась кнопка копирования.": "Code blocks now have a copy button.",
-    "От быстрых идей": "From quick ideas",
+    "От коротких заметок": "From quick notes",
     "до больших планов.": "to bigger plans.",
     "Собирайте идеи, планы и документы в одном месте. Заметки доступны даже без сети.": "Keep ideas, plans and documents in one place. Your notes stay available offline.",
     "фрагмент секретной заметки": "secret note excerpt",
