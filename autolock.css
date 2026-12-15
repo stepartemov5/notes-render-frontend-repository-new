@@ -96,7 +96,7 @@
 }
 
 .autolock-option.active {
-    color: var(--accent);
+    color: var(--text);
 }
 
 .autolock-option:focus-visible {
