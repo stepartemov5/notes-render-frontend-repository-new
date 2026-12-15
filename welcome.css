@@ -326,7 +326,7 @@
 .welcome-footer {
     grid-column: 1;
     width: calc(100% - var(--w-gutter) * 2);
-    max-width: 1120px;
+    max-width: none;
     margin-left: var(--w-gutter);
 }
 
@@ -1820,5 +1820,344 @@
 
     .cipher-input {
         font-size: 16px;
+    }
+}
+
+
+@media (max-width: 760px) {
+    .welcome-screen {
+        --w-gutter: 16px;
+        --sheet-space: 156px;
+    }
+
+    .welcome-header {
+        height: 56px;
+        padding: 0 70px 0 var(--w-gutter);
+    }
+
+    .welcome-brand {
+        gap: 8px;
+        font-size: 15px;
+    }
+
+    .welcome-brand-mark {
+        flex-basis: 27px;
+        width: 27px;
+        height: 27px;
+    }
+
+    .welcome-brand-icon {
+        width: 27px;
+        height: 27px;
+    }
+
+    .welcome-intro {
+        margin-top: 26px;
+    }
+
+    .welcome-title {
+        margin-bottom: 12px;
+        font-size: clamp(34px, 9.5vw, 43px);
+        line-height: 1.02;
+        letter-spacing: -0.045em;
+    }
+
+    .welcome-lead {
+        max-width: 42em;
+        font-size: 13.5px;
+        line-height: 1.58;
+    }
+
+    .welcome-preview {
+        grid-template-columns: minmax(0, 1fr);
+        height: auto;
+        margin-top: 24px;
+        border-radius: 14px;
+    }
+
+    .preview-sidebar {
+        display: flex;
+        flex-direction: row;
+        gap: 6px;
+        padding: 8px;
+        overflow-x: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border, #e5e8ec);
+        scrollbar-width: none;
+    }
+
+    .preview-sidebar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .preview-note {
+        flex: 0 0 auto;
+        min-width: 116px;
+        padding: 8px 10px;
+        border-radius: 9px;
+    }
+
+    .preview-note-title {
+        font-size: 11.5px;
+    }
+
+    .preview-note-meta {
+        font-size: 10px;
+    }
+
+    .preview-editor {
+        padding: 15px 14px 14px;
+    }
+
+    .preview-title {
+        min-height: 24px;
+        margin-bottom: 11px;
+        font-size: 19px;
+    }
+
+    .welcome-preview.is-typing .preview-title::after {
+        height: 19px;
+    }
+
+    .preview-checklist {
+        gap: 7px;
+        margin-bottom: 13px;
+        font-size: 12.5px;
+    }
+
+    .preview-secret {
+        max-width: none;
+        gap: 7px;
+        padding: 8px 9px;
+        font-size: 11.5px;
+    }
+
+    .preview-secret-badge {
+        padding: 2px 6px;
+        font-size: 9.5px;
+    }
+
+    .welcome-features {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        width: auto;
+        margin: 26px var(--w-gutter) 0;
+        padding: 0;
+        overflow: visible;
+        scroll-snap-type: none;
+    }
+
+    .welcome-feature {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        min-width: 0;
+        min-height: 142px;
+        padding: 12px;
+        border: 1px solid var(--border, #e5e8ec);
+        border-radius: 13px;
+        background: var(--panel, #fff);
+    }
+
+    .welcome-feature::before {
+        display: none;
+    }
+
+    .welcome-feature-icon {
+        width: 30px;
+        height: 30px;
+        margin: 0 0 2px;
+        border-radius: 9px;
+        background-color: var(--accent-subtle, #edf2ff);
+    }
+
+    .welcome-feature-icon::after {
+        inset: 8px;
+    }
+
+    .welcome-feature strong {
+        font-size: 13px;
+        line-height: 1.3;
+    }
+
+    .welcome-feature > span:last-child {
+        font-size: 11.5px;
+        line-height: 1.48;
+    }
+
+    .welcome-demo {
+        margin: 38px var(--w-gutter) 0;
+    }
+
+    .welcome-demo-title,
+    .welcome-section-title {
+        font-size: 22px;
+    }
+
+    .welcome-demo-text,
+    .welcome-section-text {
+        font-size: 12.5px;
+        line-height: 1.55;
+    }
+
+    .welcome-demo-card {
+        gap: 10px;
+        padding: 12px 13px 10px;
+        border-radius: 13px;
+    }
+
+    .welcome-demo-toolbar {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .welcome-demo-name {
+        font-size: 18px;
+    }
+
+    .welcome-demo-body.note-content {
+        min-height: 104px;
+        font-size: 15px;
+    }
+
+    .welcome-demo-foot {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .welcome-security {
+        margin: 42px var(--w-gutter) 0;
+    }
+
+    .cipher-demo {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto 24px auto;
+        gap: 5px;
+    }
+
+    .cipher-input,
+    .cipher-output {
+        min-height: 86px;
+    }
+
+    .cipher-input {
+        font-size: 15px;
+    }
+
+    .welcome-auth-side {
+        padding: 11px var(--w-gutter) calc(10px + env(safe-area-inset-bottom));
+        border-top-left-radius: 16px;
+        border-top-right-radius: 16px;
+    }
+
+    .welcome-auth {
+        max-width: 560px;
+    }
+
+    .welcome-auth-kicker {
+        display: block;
+        margin: 0 0 3px;
+        font-size: 10px;
+        line-height: 1.3;
+    }
+
+    .welcome-auth-title {
+        margin: 0 0 9px;
+        font-size: 18px;
+        line-height: 1.15;
+    }
+
+    .welcome-providers {
+        gap: 7px;
+        margin: 0 0 8px;
+    }
+
+    .provider-btn {
+        height: 44px;
+        border-radius: 10px;
+    }
+
+    .provider-icon svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .welcome-terms {
+        font-size: 9.5px;
+        line-height: 1.4;
+    }
+}
+
+@media (max-width: 430px) {
+    .welcome-features {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+
+    .welcome-feature {
+        display: grid;
+        grid-template-columns: 32px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+        align-items: start;
+        gap: 3px 10px;
+        min-height: 0;
+        padding: 11px 12px;
+    }
+
+    .welcome-feature-icon {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        width: 30px;
+        height: 30px;
+        margin: 0;
+    }
+
+    .welcome-feature strong,
+    .welcome-feature > span:last-child {
+        grid-column: 2;
+    }
+
+    .welcome-feature strong {
+        font-size: 12.5px;
+    }
+
+    .welcome-feature > span:last-child {
+        font-size: 11px;
+    }
+
+    .preview-note {
+        min-width: 108px;
+        padding: 7px 9px;
+    }
+
+    .preview-note-title {
+        font-size: 10.5px;
+    }
+
+    .preview-editor {
+        padding: 13px 11px 12px;
+    }
+
+    .preview-secret {
+        font-size: 10.5px;
+    }
+
+    .preview-secret-badge {
+        display: none;
+    }
+
+    .welcome-auth-side {
+        padding-top: 9px;
+    }
+
+    .welcome-auth-title {
+        font-size: 17px;
+        margin-bottom: 7px;
+    }
+
+    .provider-btn {
+        height: 42px;
     }
 }
