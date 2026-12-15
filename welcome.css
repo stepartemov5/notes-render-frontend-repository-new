@@ -396,7 +396,7 @@
 .welcome-brand-mark .santa-hat {
     position: absolute;
     top: -11px;
-    right: -10px;
+    right: 0;
     z-index: 2;
     width: 30px;
     height: 22px;
