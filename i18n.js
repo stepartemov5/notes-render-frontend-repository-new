@@ -447,7 +447,7 @@ const EN = {
     "Сортировка списка": "List sorting",
     "Кнопка рядом с поиском: по созданию, изменению или названию.": "The button next to search: by creation date, last edit or title.",
     "Копирование кода": "Copying code",
-    "У блока кода появилась кнопка копирования.": "Code blocks now have a copy button."
+    "У блока кода появилась кнопка копирования.": "Code blocks now have a copy button.",
     "Думайте о главном.": "Focus on what matters.",
     "Заметки под рукой.": "Your notes, always close.",
     "Заметки, планы и документы в одном редакторе. Фиксируйте идеи, собирайте их в систему и возвращайтесь к важному без лишнего шума.": "Notes, plans and documents in one focused editor. Capture ideas, bring them into shape, and find what matters when you need it.",
