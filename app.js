@@ -212,14 +212,19 @@ import {
             return t('{h} ч', { h });
         return t('{h} ч {m} мин', { h, m });
     }
-    function updateAutoLockSummary() {
-        const value = $('#autoLockPicker .autolock-select-value');
+        function updateAutoLockSummary() {
+        const picker = $('#autoLockPicker');
+        const value = $('#autoLockValue');
         if (value)
             value.textContent = formatDuration(autoLockSettings.minutes);
-        document.querySelectorAll('#autoLockPicker [data-minutes]').forEach(option => {
+        if (!picker)
+            return;
+        picker.style.setProperty('--i', String(Math.max(0, AUTO_LOCK_PRESETS.indexOf(autoLockSettings.minutes))));
+        picker.querySelectorAll('[data-minutes]').forEach(option => {
             const selected = Number(option.dataset.minutes) === autoLockSettings.minutes;
             option.classList.toggle('active', selected);
             option.setAttribute('aria-checked', String(selected));
+            option.tabIndex = selected ? 0 : -1;
         });
     }
     function setupAutoLockSettings() {
@@ -228,102 +233,87 @@ import {
         const picker = $('#autoLockPicker');
         if (!toggle || !body || !picker)
             return;
+        const last = AUTO_LOCK_PRESETS.length - 1;
+        let dragging = false;
         const applyToggleState = () => {
             toggle.classList.toggle('active', autoLockSettings.enabled);
             toggle.setAttribute('aria-pressed', String(autoLockSettings.enabled));
             body.classList.toggle('open', autoLockSettings.enabled);
         };
-        renderAutoLockPresets();
-        const select = picker.querySelector('.autolock-select');
-        let detach = null;
-        let closingTimer = null;
-        const close = () => {
-            if (picker.classList.contains('open')) {
-                picker.classList.add('closing');
-                window.clearTimeout(closingTimer);
-                closingTimer = window.setTimeout(() => picker.classList.remove('closing'), 260);
-            }
-            picker.classList.remove('open');
-            select.setAttribute('aria-expanded', 'false');
-            if (detach) {
-                detach();
-                detach = null;
-            }
-        };
-        picker.addEventListener('click', e => {
-            if (e.target.closest('.autolock-select')) {
-                if (picker.classList.contains('open')) {
-                    close();
-                    return;
-                }
-                window.clearTimeout(closingTimer);
-                picker.classList.remove('closing');
-                picker.classList.add('open');
-                select.setAttribute('aria-expanded', 'true');
-                detach = closeMenuOnOutside(picker, close);
-                return;
-            }
-            const option = e.target.closest('[data-minutes]');
-            if (!option)
-                return;
-            const minutes = Number(option.dataset.minutes);
-            if (!AUTO_LOCK_PRESETS.includes(minutes))
+        const choose = minutes => {
+            if (!AUTO_LOCK_PRESETS.includes(minutes) || minutes === autoLockSettings.minutes)
                 return;
             autoLockSettings.minutes = minutes;
             saveAutoLockSettings();
             updateAutoLockSummary();
-            close();
-            select.focus();
+        };
+        const indexAt = x => {
+            const rect = picker.getBoundingClientRect();
+            const ratio = (x - rect.left) / rect.width;
+            return Math.max(0, Math.min(last, Math.floor(ratio * AUTO_LOCK_PRESETS.length)));
+        };
+        renderAutoLockPresets();
+        picker.addEventListener('pointerdown', e => {
+            if (e.pointerType === 'mouse' && e.button !== 0)
+                return;
+            dragging = true;
+            picker.setPointerCapture(e.pointerId);
+            choose(AUTO_LOCK_PRESETS[indexAt(e.clientX)]);
+        });
+        picker.addEventListener('pointermove', e => {
+            if (dragging)
+                choose(AUTO_LOCK_PRESETS[indexAt(e.clientX)]);
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => {
+            picker.addEventListener(type, () => {
+                dragging = false;
+            });
+        });
+        picker.addEventListener('click', e => {
+            const option = e.target.closest('[data-minutes]');
+            if (option)
+                choose(Number(option.dataset.minutes));
         });
         picker.addEventListener('keydown', e => {
-            if (!picker.classList.contains('open'))
-                return;
-            const options = [...picker.querySelectorAll('[data-minutes]')];
-            const current = options.indexOf(document.activeElement);
-            if (e.key === 'Escape') {
-                e.preventDefault();
-                e.stopPropagation();
-                close();
-                select.focus();
-                return;
-            }
-            if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key))
+            const steps = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+            let index = AUTO_LOCK_PRESETS.indexOf(autoLockSettings.minutes);
+            if (e.key === 'Home')
+                index = 0;
+            else if (e.key === 'End')
+                index = last;
+            else if (steps[e.key])
+                index = Math.max(0, Math.min(last, index + steps[e.key]));
+            else
                 return;
             e.preventDefault();
-            const next = e.key === 'Home'
-                ? 0
-                : e.key === 'End'
-                    ? options.length - 1
-                    : Math.max(0, Math.min(options.length - 1, (current < 0 ? 0 : current) + (e.key === 'ArrowDown' ? 1 : -1)));
-            options[next].focus();
+            choose(AUTO_LOCK_PRESETS[index]);
+            const next = picker.querySelector(`[data-minutes="${AUTO_LOCK_PRESETS[index]}"]`);
+            if (next)
+                next.focus();
         });
         applyToggleState();
         toggle.addEventListener('click', () => {
             autoLockSettings.enabled = !autoLockSettings.enabled;
             applyToggleState();
             saveAutoLockSettings();
-            if (!autoLockSettings.enabled)
-                close();
         });
     }
     function renderAutoLockPresets() {
         const picker = $('#autoLockPicker');
         if (!picker)
             return;
+        picker.style.setProperty('--n', String(AUTO_LOCK_PRESETS.length));
         picker.innerHTML = `
-            <button type="button" class="autolock-select" aria-haspopup="menu" aria-expanded="false">
-                <span class="autolock-select-value"></span>
-                <span class="autolock-select-arrow"></span>
-            </button>
-            <div class="autolock-list" role="menu" aria-label="Время до автоблокировки">
-                <div class="autolock-list-heading">закрывать через</div>
-                <div class="autolock-options">
-                    ${AUTO_LOCK_PRESETS.map(minutes => `
-                        <button type="button" class="autolock-option theme-option trash-days-option" role="menuitemradio" aria-checked="false" data-minutes="${minutes}">${formatDuration(minutes)}</button>
-                    `).join('')}
-                </div>
-                <div class="autolock-list-foot">изменения сохраняются автоматически</div>
-            </div>
+            <span class="autolock-thumb"></span>
+            ${AUTO_LOCK_PRESETS.map(minutes => {
+                const [amount, ...unit] = formatDuration(minutes).split(' ');
+                return `
+                    <button type="button" class="autolock-option" role="radio" aria-checked="false" tabindex="-1" data-minutes="${minutes}">
+                        <span class="autolock-option-amount">${amount}</span>
+                        <span class="autolock-option-unit">${unit.join(' ')}</span>
+                    </button>
+                `;
+            }).join('')}
         `;
         updateAutoLockSummary();
     }
