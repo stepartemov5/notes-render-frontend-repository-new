@@ -4367,10 +4367,9 @@ body.lang-out .editor > * {
     border-radius: var(--radius-sm);
     background: var(--background);
     overflow: hidden;
-    animation: trash-banner-in 0.25s var(--ease-out) backwards;
     transition:
         height 0.28s var(--ease),
-        opacity 0.22s var(--ease),
+        opacity 0.28s var(--ease),
         transform 0.28s var(--ease),
         margin 0.28s var(--ease),
         padding 0.28s var(--ease),
@@ -4461,6 +4460,7 @@ body.lang-out .editor > * {
 @media (prefers-reduced-motion: reduce) {
     .trash-days-confirm {
         animation: none;
+        transition: none;
     }
 }
 
