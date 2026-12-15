@@ -17,8 +17,8 @@ import {
 (() => {
     'use strict';
     translateDom(document.body);
-    const APP_VERSION = '5.11.0';
-    const APP_BUILD = new Date(2026, 10, 7);
+    const APP_VERSION = '4.2.3';
+    const APP_BUILD = new Date(2026, 11, 14);
     function appBuildDate() {
         return APP_BUILD.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '');
     }
@@ -36,7 +36,6 @@ import {
     const SORT_KEYS = ['created', 'updated', 'title'];
     const SORT_DEFAULT = { key: 'created', dir: 'desc' };
     const NOTE_STATS_KEY = 'startNotes.noteStats';
-    const WHATS_NEW_KEY = 'startNotes.whatsNewSeen';
     let searchFilter = 'all';
     try {
         const savedSearchFilter = localStorage.getItem(SEARCH_FILTER_KEY);
@@ -129,10 +128,6 @@ import {
         searchSortBtn: $('#searchSortBtn'),
         noteStats: $('#noteStats'),
         noteStatsToggle: $('#noteStatsToggle'),
-        whatsNewBtn: $('#whatsNewBtn'),
-        whatsNewPanel: $('#whatsNewPanel'),
-        whatsNewBody: $('#whatsNewBody'),
-        whatsNewBack: $('#whatsNewBack'),
         providerIconToggle: $('#providerIconToggle'),
         noteSaveStatus: $('#noteSaveStatus'),
         noteSaveRetry: $('#noteSaveRetry'),
@@ -5370,7 +5365,6 @@ import {
     }
     function closeSettings() {
         hideTrashDaysConfirm();
-        closeWhatsNewPage();
         el.settingsPanel.classList.remove('open');
         el.body.classList.remove('settings-open');
     }
@@ -5557,10 +5551,6 @@ import {
             await importWelcomeDraft();
             revealApp();
             checkLegalUpdates(user);
-            setTimeout(() => {
-                if (currentUser === user)
-                    showWhatsNew();
-            }, 900);
         }
         else {
             notes = [];
@@ -5578,8 +5568,6 @@ import {
             el.welcomeScreen.classList.add('visible');
             startWelcomeIntro();
             document.documentElement.classList.remove('auth-pending');
-            if (!readWhatsNewSeen())
-                writeWhatsNewSeen(APP_VERSION);
         }
         renderNotesList();
         renderTrash();
@@ -6612,18 +6600,49 @@ import {
         }
         return true;
     }
+    let trashDaysConfirmCloseTimer = null;
     function hideTrashDaysConfirm() {
         const box = $('#trashDaysConfirm');
-        if (box) {
-            box.hidden = true;
-            box.innerHTML = '';
+        if (!box || box.hidden) {
+            updateTrashDaysControls();
+            return;
         }
-        updateTrashDaysControls();
+        if (trashDaysConfirmCloseTimer !== null)
+            window.clearTimeout(trashDaysConfirmCloseTimer);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            box.hidden = true;
+            box.classList.remove('is-closing');
+            box.style.height = '';
+            box.innerHTML = '';
+            trashDaysConfirmCloseTimer = null;
+            updateTrashDaysControls();
+            return;
+        }
+        box.style.height = `${box.offsetHeight}px`;
+        box.offsetHeight;
+        box.classList.add('is-closing');
+        box.style.height = '0px';
+        trashDaysConfirmCloseTimer = window.setTimeout(() => {
+            if (box.classList.contains('is-closing')) {
+                box.hidden = true;
+                box.classList.remove('is-closing');
+                box.style.height = '';
+                box.innerHTML = '';
+                updateTrashDaysControls();
+            }
+            trashDaysConfirmCloseTimer = null;
+        }, 300);
     }
     function showTrashDaysConfirm(days, doomed) {
         const box = $('#trashDaysConfirm');
         if (!box)
             return;
+        if (trashDaysConfirmCloseTimer !== null) {
+            window.clearTimeout(trashDaysConfirmCloseTimer);
+            trashDaysConfirmCloseTimer = null;
+        }
+        box.classList.remove('is-closing');
+        box.style.height = '';
         updateTrashDaysControls(days);
         const unit = pluralDays(days);
         box.innerHTML = `
@@ -6739,8 +6758,6 @@ import {
         renderSecretSection();
     }
     function applyLanguage() {
-        if (el.whatsNewPanel && el.whatsNewPanel.classList.contains('open'))
-            renderWhatsNewPage();
         updateLanguageControls();
         closeAllDropdowns();
         closeAccountPanel();
@@ -7121,101 +7138,6 @@ import {
         el.noteContent.addEventListener('input', placeCodeCopy);
         window.addEventListener('resize', placeCodeCopy);
     }
-    const CHANGELOG = [
-        {
-            version: '5.11.0',
-            items: [
-                { title: 'Слова и время чтения', text: 'Счётчик под заметкой. Выключается в настройках.' },
-                { title: 'Сортировка списка', text: 'Кнопка рядом с поиском: по созданию, изменению или названию.' },
-                { title: 'Копирование кода', text: 'У блока кода появилась кнопка копирования.' },
-            ]
-        }
-    ];
-    function compareVersions(x, y) {
-        const px = String(x).split('.').map(n => parseInt(n, 10) || 0);
-        const py = String(y).split('.').map(n => parseInt(n, 10) || 0);
-        for (let i = 0; i < Math.max(px.length, py.length); i++) {
-            const diff = (px[i] || 0) - (py[i] || 0);
-            if (diff)
-                return diff;
-        }
-        return 0;
-    }
-    function readWhatsNewSeen() {
-        try {
-            return localStorage.getItem(WHATS_NEW_KEY) || '';
-        }
-        catch (e) {
-            return '';
-        }
-    }
-    function writeWhatsNewSeen(version) {
-        try {
-            localStorage.setItem(WHATS_NEW_KEY, version);
-        }
-        catch (e) { }
-    }
-    let whatsNewSeenBefore = '';
-    function shippedReleases() {
-        return CHANGELOG
-            .filter(r => compareVersions(r.version, APP_VERSION) <= 0)
-            .sort((x, y) => compareVersions(y.version, x.version));
-    }
-    function setWhatsNewBadge(on) {
-        el.settingsBtn.classList.toggle('has-update', on);
-        if (el.whatsNewBtn)
-            el.whatsNewBtn.classList.toggle('has-update', on);
-    }
-    function showWhatsNew(force = false) {
-        if (force) {
-            openWhatsNewPage();
-            return;
-        }
-        const seen = readWhatsNewSeen();
-        if (shippedReleases().some(r => compareVersions(r.version, seen) > 0))
-            openWhatsNewPage({ auto: true });
-    }
-    function renderWhatsNewPage() {
-        if (!el.whatsNewBody)
-            return;
-        const releases = shippedReleases().slice(0, 5);
-        el.whatsNewBody.innerHTML = releases.map((release, index) => `
-            <section class="wn-release${index === 0 ? ' current' : ''}">
-                <div class="wn-release-head">
-                    <span class="wn-version">${escapeHtml(release.version)}</span>
-                    ${compareVersions(release.version, whatsNewSeenBefore) > 0 ? `<span class="wn-new">${escapeHtml(t('новое'))}</span>` : ''}
-                </div>
-                <ul class="wn-items">
-                    ${release.items.map(item => `
-                        <li>
-                            <span class="wn-item-title">${escapeHtml(t(item.title))}</span>
-                            <span class="wn-item-text">${escapeHtml(t(item.text))}</span>
-                        </li>`).join('')}
-                </ul>
-            </section>
-        `).join('');
-    }
-    function openWhatsNewPage(options = {}) {
-        if (!el.whatsNewPanel)
-            return;
-        const standalone = !!options.auto && !el.settingsPanel.classList.contains('open');
-        el.whatsNewPanel.classList.toggle('standalone', standalone);
-        const backIcon = el.whatsNewBack && el.whatsNewBack.querySelector('img');
-        if (backIcon)
-            backIcon.src = standalone ? 'close.svg' : 'arrowdown.svg';
-        whatsNewSeenBefore = readWhatsNewSeen();
-        renderWhatsNewPage();
-        writeWhatsNewSeen(APP_VERSION);
-        setWhatsNewBadge(false);
-        const whatsNewScroll = $('#whatsNewScroll');
-        if (whatsNewScroll)
-            whatsNewScroll.scrollTop = 0;
-        el.whatsNewPanel.classList.add('open');
-    }
-    function closeWhatsNewPage() {
-        if (el.whatsNewPanel)
-            el.whatsNewPanel.classList.remove('open');
-    }
     function init() {
         loadTheme();
         loadFontSize();
@@ -7355,12 +7277,6 @@ import {
         el.noteStatsToggle.addEventListener('click', () => setNoteStatsEnabled(!noteStatsEnabled));
         if (el.providerIconToggle)
             el.providerIconToggle.addEventListener('click', () => setProviderIconEnabled(!providerIconEnabled));
-        el.whatsNewBtn.addEventListener('click', openWhatsNewPage);
-        if (el.whatsNewBack)
-            el.whatsNewBack.addEventListener('click', closeWhatsNewPage);
-        const whatsNewDone = $('#whatsNewDone');
-        if (whatsNewDone)
-            whatsNewDone.addEventListener('click', closeWhatsNewPage);
         el.noteSaveRetry.addEventListener('click', () => {
             persistActiveNote(true);
         });
