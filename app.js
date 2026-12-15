@@ -319,10 +319,7 @@ import {
                 <div class="autolock-list-heading">закрывать через</div>
                 <div class="autolock-options">
                     ${AUTO_LOCK_PRESETS.map(minutes => `
-                        <button type="button" class="autolock-option" role="menuitemradio" aria-checked="false" data-minutes="${minutes}">
-                            <span class="autolock-option-label">${formatDuration(minutes)}</span>
-                            <span class="autolock-option-check"></span>
-                        </button>
+                        <button type="button" class="autolock-option theme-option trash-days-option" role="menuitemradio" aria-checked="false" data-minutes="${minutes}">${formatDuration(minutes)}</button>
                     `).join('')}
                 </div>
                 <div class="autolock-list-foot">изменения сохраняются автоматически</div>
