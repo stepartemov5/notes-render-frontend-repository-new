@@ -12,7 +12,7 @@ const PROVIDER_OPTIONS = {
 
 const GOOGLE_CLIENT_ID = "377364054650-odpgjoa8h2huu9lrgfo9ok6m7bjh3jpr.apps.googleusercontent.com";
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
-const GOOGLE_ORIGINS = ["https://codeqnotes.onrender.com"];
+const GOOGLE_ORIGINS = ["https://cqnotes.pages.dev"];
 const GOOGLE_STATE_KEY = "startNotes.googleState";
 const GOOGLE_STATE_TTL = 15 * 60 * 1000;
 const PENDING_KEY = "startNotes.pendingProvider";
