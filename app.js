@@ -5446,7 +5446,7 @@ import {
             const buttonRect = button.getBoundingClientRect();
             const listRect = list.getBoundingClientRect();
             const center = buttonRect.left + buttonRect.width / 2 - listRect.left;
-            const offset = Math.max(12, Math.min(listRect.width - 12, center + 24));
+            const offset = Math.max(16, Math.min(listRect.width - 16, center));
             list.style.setProperty('--arrow-x', `${offset}px`);
         };
         button.addEventListener('transitionend', event => {
