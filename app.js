@@ -6727,8 +6727,9 @@ import {
             window.clearTimeout(trashDaysConfirmCloseTimer);
             trashDaysConfirmCloseTimer = null;
         }
-        box.classList.remove('is-closing');
-        box.style.height = '';
+        const wasHidden = box.hidden;
+        const wasClosing = box.classList.contains('is-closing');
+        const currentHeight = wasHidden ? 0 : box.offsetHeight;
         updateTrashDaysControls(days);
         const unit = pluralDays(days);
         box.innerHTML = `
@@ -6741,6 +6742,32 @@ import {
             <p class="trash-days-confirm-error" hidden></p>
         `;
         box.hidden = false;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            box.classList.remove('is-closing');
+            box.style.height = '';
+        }
+        else {
+            if (wasHidden) {
+                box.style.height = '0px';
+                box.classList.add('is-closing');
+                box.offsetHeight;
+                const expandedHeight = box.scrollHeight + 26;
+                box.style.height = `${expandedHeight}px`;
+                box.classList.remove('is-closing');
+            }
+            else {
+                box.style.height = `${currentHeight}px`;
+                box.offsetHeight;
+                const expandedHeight = box.scrollHeight + (wasClosing ? 26 : 2);
+                box.classList.remove('is-closing');
+                box.style.height = `${expandedHeight}px`;
+            }
+            trashDaysConfirmCloseTimer = window.setTimeout(() => {
+                if (!box.classList.contains('is-closing'))
+                    box.style.height = '';
+                trashDaysConfirmCloseTimer = null;
+            }, 300);
+        }
         const buttons = box.querySelectorAll('button');
         const busy = on => buttons.forEach(btn => { btn.disabled = on; });
         const fail = text => {
