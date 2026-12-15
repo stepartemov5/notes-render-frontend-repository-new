@@ -6412,7 +6412,7 @@ import {
         const secretEl = root.querySelector('[data-secret]');
         const secretBox = root.querySelector('.preview-secret');
         const title = titleEl.dataset.type;
-        const plain = secretEl.dataset.secret;
+        const plain = lang === 'en' ? secretEl.dataset.secretEn : secretEl.dataset.secret;
         const cipher = randomCipher(plain.length);
         root.classList.add('preview-reset');
         root.classList.remove('is-checked', 'is-typing');
