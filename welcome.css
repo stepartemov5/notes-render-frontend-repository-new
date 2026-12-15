@@ -460,7 +460,7 @@
     grid-row: 3;
     display: grid;
     grid-template-columns: 190px minmax(0, 1fr);
-    width: 100%;
+    width: calc(100% - var(--w-gutter) * 2);
     max-width: 980px;
     height: 248px;
     margin-top: 38px;
