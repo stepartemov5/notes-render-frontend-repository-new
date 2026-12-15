@@ -193,6 +193,20 @@
     transition: opacity 0.22s var(--ease), transform 0.26s var(--ease), visibility 0.26s;
 }
 
+.theme-menu-list::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: calc(var(--arrow-x, 50%) - 6px);
+    width: 10px;
+    height: 10px;
+    border-top: 1px solid var(--border, #e5e8ec);
+    border-left: 1px solid var(--border, #e5e8ec);
+    border-top-left-radius: 3px;
+    background: var(--panel, #fff);
+    transform: rotate(45deg);
+}
+
 .theme-menu.open .theme-menu-list {
     opacity: 1;
     visibility: visible;
@@ -657,7 +671,6 @@
     transition:
         border-color 0.4s var(--w-ease),
         background-color 0.4s var(--w-ease),
-        box-shadow 0.4s var(--w-ease);
 }
 
 .preview-lock {
@@ -695,7 +708,6 @@
     border-style: solid;
     border-color: color-mix(in srgb, var(--accent) 40%, var(--border, #e5e8ec));
     background: var(--panel, #fff);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .preview-secret.encrypted .preview-lock {
