@@ -471,7 +471,7 @@ const EN = {
     "Введите текст для проверки": "Type something to see how it is encrypted",
     "Используется AES-256. Шифрование выполняется в браузере до отправки данных. Ключ защищён паролем хранилища и не передаётся серверу.": "AES-256 encryption runs in your browser before data is sent. The vault key is protected by your password and is never sent to the server.",
     "быстрый вход": "quick sign-in",
-    "Продолжить в notes": "Back to notes",
+    "Продолжить": "Back to notes",
     "Выберите способ входа. Новый аккаунт создастся автоматически.": "Choose a sign-in method. New accounts are created automatically.",
     "Запуск продукта": "Product launch",
     "Интеграция API": "API integration",
