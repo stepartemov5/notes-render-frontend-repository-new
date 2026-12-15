@@ -4568,11 +4568,11 @@ body.lang-out .editor > * {
 
 .sidebar-top > .app-header .brand-badge .santa-hat {
     position: absolute;
-    top: -12px;
-    right: -2px;
+    top: -7px;
+    right: -1px;
     z-index: 2;
-    width: 32px;
-    height: 26px;
+    width: 23px;
+    height: 19px;
     object-fit: contain;
     opacity: 1;
     filter: none;
