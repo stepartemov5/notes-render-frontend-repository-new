@@ -5362,6 +5362,7 @@ import {
         closeSortDropdown();
         el.settingsPanel.classList.add('open');
         el.body.classList.add('settings-open');
+        syncAllSelectorThumbs();
     }
     function closeSettings() {
         hideTrashDaysConfirm();
