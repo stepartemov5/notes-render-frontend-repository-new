@@ -448,7 +448,7 @@ const EN = {
     "Копирование кода": "Copying code",
     "У блока кода появилась кнопка копирования.": "Code blocks now have a copy button.",
     "Запишите сейчас. Вернитесь потом.": "Write it down now. Come back to it later.",
-    "Собирайте идеи, планы и документы в одном месте. Заметки открываются даже без сети.": "Keep ideas, plans and documents in one place. Your notes open even when you are offline.",
+    "Собирайте идеи, планы и документы в одном месте. Заметки открываются без сети.": "Keep ideas, plans and documents in one place. Your notes open offline.",
     "шифруется в браузере": "encrypted in your browser",
     "План проекта": "Project plan",
     "Встреча с командой": "Team meeting",
