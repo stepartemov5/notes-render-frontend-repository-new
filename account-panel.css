@@ -38,7 +38,7 @@
     height: 18px;
     filter: var(--icon-filter, none);
     opacity: 0.85;
-    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.15s var(--ease), opacity 0.15s var(--ease);
+    transition: filter 0.15s var(--ease), opacity 0.15s var(--ease);
 }
 
 .footer-settings-btn:focus-visible {
@@ -55,7 +55,6 @@
     .footer-settings-btn:hover img {
         filter: var(--theme-accent-filter);
         opacity: 1;
-        transform: rotate(360deg);
     }
 }
 
