@@ -4691,33 +4691,43 @@ body.lang-out .editor > * {
 }
 
 
-.sidebar-top > .app-header .theme-toggle {
-    flex: 0 0 32px;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: 0;
+.sidebar-footer .sidebar-settings-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
     background: transparent;
+    color: var(--text);
+    text-align: left;
+    transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease);
 }
 
-.sidebar-top > .app-header .theme-toggle img {
-    display: block;
-    width: 17px;
-    height: 17px;
+.sidebar-footer .sidebar-settings-btn img {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
     filter: var(--icon-filter, none);
-    opacity: 1;
-    transition: transform 0.22s ease;
+    opacity: 0.85;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @media (hover: hover) {
-    .sidebar-top > .app-header .theme-toggle:hover img {
-        transform: rotate(-90deg);
+    .sidebar-footer .sidebar-settings-btn:hover {
+        border-color: var(--border);
+        background: var(--background);
+    }
+
+    .sidebar-footer .sidebar-settings-btn:hover img {
+        transform: rotate(360deg);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sidebar-top > .app-header .theme-toggle img {
+    .sidebar-footer .sidebar-settings-btn img {
         transition: none;
     }
 }
