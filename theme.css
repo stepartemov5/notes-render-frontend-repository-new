@@ -5790,7 +5790,7 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header .brand-name {
-        font-size: 34px;
+        font-size: 22px;
         line-height: 1;
     }
 
@@ -5861,7 +5861,8 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header .brand-name {
-        font-size: 27px;
+        font-size: 22px;
+        line-height: 1;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn {
