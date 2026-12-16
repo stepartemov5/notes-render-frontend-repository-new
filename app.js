@@ -34,7 +34,6 @@ import {
             return 'updated';
         }
     }
-    let activeUIStyle = readUIStyle();
     const EDITOR_STYLE_KEY = 'startNotes.editorStyle';
     const EDITOR_STYLE_KEYS = new Set(['classic', 'focus']);
     function readEditorStyle() {
@@ -2051,82 +2050,6 @@ import {
                 container.insertBefore(node, current);
         });
     }
-    const noteMarker = { from: null, frame: 0, el: null, motion: null };
-    function activeCardBox() {
-        const list = document.querySelector('.notes-list');
-        const card = list && list.querySelector('.note-card.active');
-        if (!card || card.closest('.collapsed'))
-            return null;
-        const base = list.getBoundingClientRect();
-        const box = card.getBoundingClientRect();
-        if (box.height < 30)
-            return null;
-        return {
-            id: card.dataset.id,
-            left: box.left - base.left + 4,
-            top: box.top - base.top + list.scrollTop + 12,
-            height: box.height - 24
-        };
-    }
-    function stopNoteMarker() {
-        if (!noteMarker.el)
-            return;
-        noteMarker.motion.cancel();
-        noteMarker.el.remove();
-        noteMarker.el = null;
-        noteMarker.motion = null;
-        document.querySelector('.notes-list').classList.remove('marker-moving');
-    }
-    function trackNoteMarker() {
-        if (activeUIStyle !== 'minimal' || window.innerWidth <= 760 || noteMarker.frame)
-            return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-            return;
-        noteMarker.from = activeCardBox();
-        if (noteMarker.el && noteMarker.from) {
-            const list = document.querySelector('.notes-list');
-            const box = noteMarker.el.getBoundingClientRect();
-            noteMarker.from.top = box.top - list.getBoundingClientRect().top + list.scrollTop;
-            noteMarker.from.height = box.height;
-        }
-        noteMarker.frame = requestAnimationFrame(() => {
-            noteMarker.frame = 0;
-            const from = noteMarker.from;
-            const to = activeCardBox();
-            if (!from || !to || from.id === to.id)
-                return;
-            slideNoteMarker(from, to);
-        });
-    }
-    function slideNoteMarker(from, to) {
-        stopNoteMarker();
-        const list = document.querySelector('.notes-list');
-        const marker = document.createElement('span');
-        marker.className = 'note-marker';
-        marker.style.left = `${to.left}px`;
-        marker.style.top = `${to.top}px`;
-        marker.style.height = `${to.height}px`;
-        list.appendChild(marker);
-        list.classList.add('marker-moving');
-        const pose = (top, height) => `translateY(${top - to.top}px) scaleY(${height / to.height})`;
-        const distance = Math.abs(to.top - from.top);
-        const top = Math.min(from.top, to.top);
-        const bottom = Math.max(from.top + from.height, to.top + to.height);
-        const frames = [{ transform: pose(from.top, from.height) }];
-        if (distance < 260)
-            frames.push({ transform: pose(top, bottom - top), offset: 0.42 });
-        frames.push({ transform: pose(to.top, to.height) });
-        const motion = marker.animate(frames, {
-            duration: Math.min(520, 300 + distance * 0.3),
-            easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
-        });
-        noteMarker.el = marker;
-        noteMarker.motion = motion;
-        motion.onfinish = () => {
-            if (noteMarker.el === marker)
-                stopNoteMarker();
-        };
-    }
     function renderNotesList() {
         if (isLoading) {
             renderNotesLoader();
@@ -2134,7 +2057,6 @@ import {
             return;
         }
         clearNotesLoader();
-        trackNoteMarker();
         const query = el.searchInput.value.trim().toLowerCase();
         const byDate = noteComparator();
         const filtered = notes.filter(n => {
@@ -2425,7 +2347,6 @@ import {
         settleEmptyAnimation(el.trashList);
     }
     function renderTrashInner() {
-        trackNoteMarker();
         el.trashList.innerHTML = '';
         if (trashedNotes.length === 0) {
             el.trashList.appendChild(emptyState({
@@ -4745,11 +4666,8 @@ import {
             localStorage.removeItem(TOOLBAR_KEY);
         }
         catch (e) { }
-        const root = document.documentElement;
-        root.dataset.toolbarDock = 'bottom';
-        root.dataset.toolbarSmall = 'false';
-        if (el.toolbar)
-            el.toolbar.style.setProperty('--toolbar-offset', '0.5');
+        document.documentElement.dataset.toolbarDock = 'bottom';
+        document.documentElement.dataset.toolbarSmall = 'false';
     }
     function placeDropdown(popover, anchor) {
         popover.classList.add('tool-dropdown');
@@ -5589,7 +5507,6 @@ import {
     }
     function applyUIStyle(style, persist = true) {
         const next = UI_STYLE_KEYS.has(style) ? style : 'updated';
-        activeUIStyle = next;
         document.documentElement.dataset.uiStyle = next;
         el.uiStyleOptions.forEach(option => {
             const selected = option.dataset.uiStyleChoice === next;
@@ -7611,7 +7528,7 @@ import {
     }
     function init() {
         loadTheme();
-        applyUIStyle(activeUIStyle, false);
+        applyUIStyle(readUIStyle(), false);
         applyEditorStyle(readEditorStyle(), false);
         loadFontSize();
         loadSaveStatusVisibility();
