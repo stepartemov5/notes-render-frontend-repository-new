@@ -250,77 +250,6 @@
                         <h3>Настройки</h3>
                     </div>
                     <div class="settings-scroll">
-                    <div class="settings-group ui-style-group">
-                        <div class="settings-title">Стиль интерфейса</div>
-                        <p class="ui-style-caption">Выберите оформление списка заметок</p>
-                        <div class="ui-style-options" role="radiogroup">
-                            <button type="button" class="ui-style-option" data-ui-style-choice="classic" role="radio" aria-checked="false">
-                                <span class="ui-style-preview ui-preview-classic">
-                                    <span class="ui-preview-header">
-                                        <span class="ui-preview-mark"></span>
-                                        <span class="ui-preview-brand">Заметки</span>
-                                        <span class="ui-preview-gear"></span>
-                                    </span>
-                                    <span class="ui-preview-action">
-                                        <span class="ui-preview-plus">+</span>
-                                        <span>Новая заметка</span>
-                                    </span>
-                                    <span class="ui-preview-search">
-                                        <span class="ui-preview-search-icon"></span>
-                                        <span class="ui-preview-search-line"></span>
-                                    </span>
-                                </span>
-                                <span class="ui-style-option-info">
-                                    <span class="ui-style-option-name">Классический</span>
-                                    <span class="ui-style-option-description">Крупная кнопка и настройки в шапке</span>
-                                </span>
-                                <span class="ui-style-selected"></span>
-                            </button>
-                            <button type="button" class="ui-style-option active" data-ui-style-choice="updated" role="radio" aria-checked="true">
-                                <span class="ui-style-preview ui-preview-updated">
-                                    <span class="ui-preview-header">
-                                        <span class="ui-preview-mark"></span>
-                                        <span class="ui-preview-brand">notes</span>
-                                        <span class="ui-preview-mini-plus">+</span>
-                                    </span>
-                                    <span class="ui-preview-search">
-                                        <span class="ui-preview-search-icon"></span>
-                                        <span class="ui-preview-search-line"></span>
-                                    </span>
-                                    <span class="ui-preview-bottom">
-                                        <span></span>
-                                        <span class="ui-preview-gear"></span>
-                                    </span>
-                                </span>
-                                <span class="ui-style-option-info">
-                                    <span class="ui-style-option-name">Обновлённый</span>
-                                    <span class="ui-style-option-description">Компактный плюс с подписью при наведении</span>
-                                </span>
-                                <span class="ui-style-selected"></span>
-                            </button>
-                            <button type="button" class="ui-style-option" data-ui-style-choice="minimal" role="radio" aria-checked="false">
-                                <span class="ui-style-preview ui-preview-minimal">
-                                    <span class="ui-preview-header">
-                                        <span class="ui-preview-mark"></span>
-                                        <span class="ui-preview-brand">notes</span>
-                                    </span>
-                                    <span class="ui-preview-action">
-                                        <span class="ui-preview-plus">+</span>
-                                        <span>Добавить заметку</span>
-                                    </span>
-                                    <span class="ui-preview-search">
-                                        <span class="ui-preview-search-icon"></span>
-                                        <span class="ui-preview-search-line"></span>
-                                    </span>
-                                </span>
-                                <span class="ui-style-option-info">
-                                    <span class="ui-style-option-name">Минималистичный</span>
-                                    <span class="ui-style-option-description">Контурная кнопка с постоянной подписью</span>
-                                </span>
-                                <span class="ui-style-selected"></span>
-                            </button>
-                        </div>
-                    </div>
                     <div class="settings-group">
                         <div class="settings-title">Тема оформления</div>
                         <div class="theme-selector">
@@ -394,6 +323,95 @@
                             <button class="theme-option trash-days-option" data-trash-days="30">30 дней</button>
                         </div>
                         <div class="trash-days-confirm" id="trashDaysConfirm" hidden></div>
+                    </div>
+                    <div class="settings-group ui-style-group">
+                        <div class="settings-title">Стиль интерфейса</div>
+                        <p class="ui-style-caption">Выберите оформление списка заметок</p>
+                        <div class="ui-style-options" role="radiogroup">
+                            <button type="button" class="ui-style-option" data-ui-style-choice="classic" role="radio" aria-checked="false">
+                                <span class="ui-style-preview ui-preview-classic">
+                                    <span class="ui-preview-header">
+                                        <img src="логотип заметки.svg" class="ui-preview-logo">
+                                        <span class="ui-preview-brand">notes</span>
+                                        <span class="ui-preview-icon ui-preview-gear"></span>
+                                    </span>
+                                    <span class="ui-preview-action">
+                                        <span class="ui-preview-icon ui-preview-add"></span>
+                                        <span>Новая заметка</span>
+                                    </span>
+                                    <span class="ui-preview-search">
+                                        <span class="ui-preview-icon ui-preview-find"></span>
+                                        <span>Найти заметку</span>
+                                    </span>
+                                    <span class="ui-preview-note active">
+                                        <span class="ui-preview-note-title">Запуск приложения</span>
+                                        <span class="ui-preview-note-meta">сегодня</span>
+                                    </span>
+                                </span>
+                                <span class="ui-style-option-foot">
+                                    <span class="ui-style-option-info">
+                                        <span class="ui-style-option-name">Классический</span>
+                                        <span class="ui-style-option-description">Крупная кнопка и настройки в шапке</span>
+                                    </span>
+                                    <span class="ui-style-selected"></span>
+                                </span>
+                            </button>
+                            <button type="button" class="ui-style-option active" data-ui-style-choice="updated" role="radio" aria-checked="true">
+                                <span class="ui-style-preview ui-preview-updated">
+                                    <span class="ui-preview-header">
+                                        <img src="логотип заметки.svg" class="ui-preview-logo">
+                                        <span class="ui-preview-brand">notes</span>
+                                        <span class="ui-preview-plus"><span class="ui-preview-icon ui-preview-add"></span></span>
+                                    </span>
+                                    <span class="ui-preview-search">
+                                        <span class="ui-preview-icon ui-preview-find"></span>
+                                        <span>Найти заметку</span>
+                                    </span>
+                                    <span class="ui-preview-note active">
+                                        <span class="ui-preview-note-title">Запуск приложения</span>
+                                        <span class="ui-preview-note-meta">сегодня</span>
+                                    </span>
+                                    <span class="ui-preview-note">
+                                        <span class="ui-preview-note-title">Интеграция API</span>
+                                        <span class="ui-preview-note-meta">вчера</span>
+                                    </span>
+                                </span>
+                                <span class="ui-style-option-foot">
+                                    <span class="ui-style-option-info">
+                                        <span class="ui-style-option-name">Обновлённый</span>
+                                        <span class="ui-style-option-description">Компактный плюс с подписью при наведении</span>
+                                    </span>
+                                    <span class="ui-style-selected"></span>
+                                </span>
+                            </button>
+                            <button type="button" class="ui-style-option" data-ui-style-choice="minimal" role="radio" aria-checked="false">
+                                <span class="ui-style-preview ui-preview-minimal">
+                                    <span class="ui-preview-header">
+                                        <img src="логотип заметки.svg" class="ui-preview-logo">
+                                        <span class="ui-preview-brand">notes</span>
+                                    </span>
+                                    <span class="ui-preview-action">
+                                        <span class="ui-preview-icon ui-preview-add"></span>
+                                        <span>Добавить заметку</span>
+                                    </span>
+                                    <span class="ui-preview-search">
+                                        <span class="ui-preview-icon ui-preview-find"></span>
+                                        <span>Найти заметку</span>
+                                    </span>
+                                    <span class="ui-preview-note active">
+                                        <span class="ui-preview-note-title">Запуск приложения</span>
+                                        <span class="ui-preview-note-meta">сегодня</span>
+                                    </span>
+                                </span>
+                                <span class="ui-style-option-foot">
+                                    <span class="ui-style-option-info">
+                                        <span class="ui-style-option-name">Минималистичный</span>
+                                        <span class="ui-style-option-description">Контурная кнопка с постоянной подписью</span>
+                                    </span>
+                                    <span class="ui-style-selected"></span>
+                                </span>
+                            </button>
+                        </div>
                     </div>
                     <div class="settings-group">
                         <div class="settings-title">Шрифт Google</div>
