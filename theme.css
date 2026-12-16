@@ -6352,24 +6352,24 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn {
         top: 81px;
-        height: 48px;
-        flex-basis: 48px;
-        border-radius: 16px;
-        gap: 10px;
-        padding: 0 16px;
+        height: 44px;
+        flex-basis: 44px;
+        border-radius: 12px;
+        gap: 8px;
+        padding: 0 14px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::before {
-        border-radius: 16px;
+        border-radius: 12px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn img {
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note-label-classic {
-        font-size: 16px;
+        font-size: 14px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .search-wrap {
@@ -6410,13 +6410,13 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn {
         top: 62px;
-        height: 48px;
-        flex-basis: 48px;
-        border-radius: 16px;
+        height: 44px;
+        flex-basis: 44px;
+        border-radius: 12px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::before {
-        border-radius: 16px;
+        border-radius: 12px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note-label-classic {
