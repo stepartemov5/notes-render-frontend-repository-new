@@ -24,7 +24,7 @@ import {
     }
     const THEME_KEY = 'startNotes.theme';
     const UI_STYLE_KEY = 'startNotes.uiStyle';
-    const UI_STYLE_KEYS = new Set(['classic', 'updated', 'minimal']);
+    const UI_STYLE_KEYS = new Set(['classic', 'updated']);
     function readUIStyle() {
         try {
             const saved = localStorage.getItem(UI_STYLE_KEY);
@@ -104,8 +104,6 @@ import {
         settingsBtn: $('#settingsBtn'),
         closeSettingsBtn: $('#closeSettingsBtn'),
         toolbar: $('.toolbar'),
-        toolbarGrip: $('#toolbarGrip'),
-        toolbarToggle: $('#toolbarToggle'),
         welcomeScreen: $('#welcomeScreen'),
         welcomeActionArea: $('#welcomeActionArea'),
         newNoteBtn: $('#newNoteBtn'),
@@ -4739,218 +4737,19 @@ import {
             closeFormulaEditPopover();
     }
     const TOOLBAR_KEY = 'startNotes.toolbar';
-    const TOOLBAR_DOCKS = new Set(['bottom', 'left', 'right']);
-    const TOOLBAR_DEFAULT = { dock: 'bottom', offset: 0.5, small: false };
-    let toolbarState = { ...TOOLBAR_DEFAULT };
-    function loadToolbarState() {
-        try {
-            const raw = JSON.parse(localStorage.getItem(TOOLBAR_KEY));
-            if (raw && TOOLBAR_DOCKS.has(raw.dock)) {
-                const offset = Number(raw.offset);
-                toolbarState = {
-                    dock: raw.dock,
-                    offset: Number.isFinite(offset) ? Math.max(0, Math.min(1, offset)) : 0.5,
-                    small: raw.small === true
-                };
-            }
-        }
-        catch (e) { }
-    }
-    function saveToolbarState() {
-        try {
-            localStorage.setItem(TOOLBAR_KEY, JSON.stringify(toolbarState));
-        }
-        catch (e) { }
-    }
-    function applyToolbarState() {
-        const root = document.documentElement;
-        root.dataset.toolbarDock = toolbarState.dock;
-        root.dataset.toolbarSmall = String(toolbarState.small);
-        el.toolbar.style.setProperty('--toolbar-offset', String(toolbarState.offset));
-    }
-    function toolbarMovable() {
-        return document.documentElement.dataset.editorStyle === 'focus' && window.innerWidth > 760;
-    }
-    function sideDockOf(anchor) {
-        if (!toolbarMovable() || toolbarState.dock === 'bottom' || !anchor.closest('.toolbar'))
-            return null;
-        return toolbarState.dock;
-    }
-    function animateToolbar(frames, duration) {
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
-            return;
-        el.toolbar.animate(frames, { duration, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
-    }
-    function setToolbarState(next) {
-        const before = el.toolbar.getBoundingClientRect();
-        toolbarState = { ...toolbarState, ...next };
-        applyToolbarState();
-        saveToolbarState();
-        const after = el.toolbar.getBoundingClientRect();
-        const dx = before.left + before.width / 2 - after.left - after.width / 2;
-        const dy = before.top + before.height / 2 - after.top - after.height / 2;
-        animateToolbar([
-            { translate: `${dx}px ${dy}px`, scale: '0.92', opacity: 0.4 },
-            { translate: '0 0', scale: '1', opacity: 1 }
-        ], 280);
+    function sideDockOf() {
+        return null;
     }
     function setupToolbarDock() {
-        const bar = el.toolbar;
-        if (!bar || !el.toolbarGrip || !el.toolbarToggle)
-            return;
-        const editor = bar.closest('.editor');
-        const footer = editor.querySelector('.editor-footer');
+        try {
+            localStorage.removeItem(TOOLBAR_KEY);
+        }
+        catch (e) { }
         const root = document.documentElement;
-        const EDGE = 16;
-        let drag = null;
-        loadToolbarState();
-        applyToolbarState();
-        const limits = () => {
-            const styles = getComputedStyle(editor);
-            return {
-                box: editor.getBoundingClientRect(),
-                top: parseFloat(styles.getPropertyValue('--toolbar-top')) || 64,
-                bottom: parseFloat(styles.getPropertyValue('--toolbar-bottom')) || 72
-            };
-        };
-        const dockAt = (x, y, box) => {
-            if (y > box.bottom - 150)
-                return 'bottom';
-            const part = (x - box.left) / box.width;
-            if (part < 0.35)
-                return 'left';
-            return part > 0.65 ? 'right' : 'bottom';
-        };
-        const clamp = (value, min, max) => Math.max(min, Math.min(value, Math.max(min, max)));
-        const follow = event => {
-            const { box, top, bottom } = limits();
-            drag.dock = dockAt(event.clientX, event.clientY, box);
-            root.dataset.toolbarDock = drag.dock;
-            bar.style.maxWidth = drag.dock === 'bottom' ? `${box.width - EDGE * 2}px` : '';
-            const width = bar.offsetWidth;
-            const height = bar.offsetHeight;
-            const handle = toolbarState.small ? null : el.toolbarGrip;
-            const hx = handle ? handle.offsetLeft + handle.offsetWidth / 2 : width / 2;
-            const hy = handle ? handle.offsetTop + handle.offsetHeight / 2 : height / 2;
-            const left = clamp(event.clientX - hx, box.left + 8, box.right - width - 8);
-            const y = clamp(event.clientY - hy, box.top + 8, box.bottom - height - 8);
-            bar.style.left = `${left}px`;
-            bar.style.top = `${y}px`;
-            const room = drag.dock === 'bottom' ? box.width - EDGE * 2 - width : box.height - top - bottom - height;
-            const shift = drag.dock === 'bottom' ? left - box.left - EDGE : y - box.top - top;
-            let offset = room > 0 ? clamp(shift / room, 0, 1) : 0.5;
-            if (Math.abs(offset - 0.5) < 0.08)
-                offset = 0.5;
-            drag.offset = offset;
-            const spot = drag.drop.style;
-            spot.width = `${width}px`;
-            spot.height = `${height}px`;
-            if (drag.dock === 'bottom') {
-                spot.left = `${box.left + EDGE + Math.max(0, room) * offset}px`;
-                spot.top = `${footer.getBoundingClientRect().top - 6 - height}px`;
-            }
-            else {
-                spot.left = `${drag.dock === 'left' ? box.left + EDGE : box.right - EDGE - width}px`;
-                spot.top = `${box.top + top + Math.max(0, room) * offset}px`;
-            }
-        };
-        const start = event => {
-            drag.moved = true;
-            closeAllDropdowns();
-            hideCodeCopy();
-            drag.drop = document.createElement('span');
-            drag.drop.className = 'toolbar-drop';
-            drag.drop.style.borderRadius = getComputedStyle(bar).borderRadius;
-            editor.appendChild(drag.drop);
-            bar.classList.add('dragging');
-            bar.setPointerCapture(event.pointerId);
-        };
-        const finish = keep => {
-            if (!drag)
-                return;
-            const done = drag;
-            drag = null;
-            window.removeEventListener('pointermove', onMove);
-            window.removeEventListener('pointerup', onUp);
-            window.removeEventListener('pointercancel', onCancel);
-            window.removeEventListener('keydown', onKey, true);
-            if (!done.moved)
-                return;
-            const from = bar.getBoundingClientRect();
-            done.drop.remove();
-            bar.classList.remove('dragging');
-            bar.style.left = '';
-            bar.style.top = '';
-            bar.style.maxWidth = '';
-            if (keep) {
-                toolbarState = { ...toolbarState, dock: done.dock, offset: done.offset };
-                saveToolbarState();
-            }
-            applyToolbarState();
-            const to = bar.getBoundingClientRect();
-            animateToolbar([
-                { translate: `${from.left - to.left}px ${from.top - to.top}px` },
-                { translate: '0 0' }
-            ], 260);
-            const swallow = event => {
-                event.preventDefault();
-                event.stopPropagation();
-            };
-            window.addEventListener('click', swallow, { capture: true, once: true });
-            setTimeout(() => window.removeEventListener('click', swallow, true), 0);
-        };
-        const onMove = event => {
-            if (!drag || event.pointerId !== drag.id)
-                return;
-            if (!drag.moved) {
-                if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6)
-                    return;
-                start(event);
-            }
-            follow(event);
-        };
-        const onUp = event => {
-            if (drag && event.pointerId === drag.id)
-                finish(true);
-        };
-        const onCancel = event => {
-            if (drag && event.pointerId === drag.id)
-                finish(false);
-        };
-        const onKey = event => {
-            if (event.key !== 'Escape' || !drag || !drag.moved)
-                return;
-            event.preventDefault();
-            event.stopPropagation();
-            finish(false);
-        };
-        bar.addEventListener('pointerdown', event => {
-            if (!toolbarMovable() || event.button !== 0 || drag)
-                return;
-            const button = event.target.closest('button');
-            const handle = button === el.toolbarGrip || (toolbarState.small && button === el.toolbarToggle);
-            if (button && !handle)
-                return;
-            if (!handle && event.pointerType !== 'mouse')
-                return;
-            drag = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, dock: toolbarState.dock, offset: toolbarState.offset };
-            window.addEventListener('pointermove', onMove);
-            window.addEventListener('pointerup', onUp);
-            window.addEventListener('pointercancel', onCancel);
-            window.addEventListener('keydown', onKey, true);
-        });
-        el.toolbarGrip.addEventListener('dblclick', () => setToolbarState({ dock: 'bottom', offset: 0.5 }));
-        el.toolbarGrip.addEventListener('keydown', event => {
-            const dock = { ArrowLeft: 'left', ArrowRight: 'right', ArrowDown: 'bottom' }[event.key];
-            if (!dock)
-                return;
-            event.preventDefault();
-            setToolbarState({ dock, offset: 0.5 });
-        });
-        el.toolbarToggle.addEventListener('click', () => {
-            closeAllDropdowns();
-            setToolbarState({ small: !toolbarState.small });
-        });
+        root.dataset.toolbarDock = 'bottom';
+        root.dataset.toolbarSmall = 'false';
+        if (el.toolbar)
+            el.toolbar.style.setProperty('--toolbar-offset', '0.5');
     }
     function placeDropdown(popover, anchor) {
         popover.classList.add('tool-dropdown');
@@ -5797,10 +5596,7 @@ import {
             option.classList.toggle('active', selected);
             option.setAttribute('aria-checked', String(selected));
         });
-        if (next === 'minimal')
-            el.footerRow.appendChild(el.settingsBtn);
-        else
-            el.sidebarHeader.insertBefore(el.settingsBtn, el.newNoteBtn);
+        el.sidebarHeader.insertBefore(el.settingsBtn, el.newNoteBtn);
         if (persist) {
             try {
                 localStorage.setItem(UI_STYLE_KEY, next);
