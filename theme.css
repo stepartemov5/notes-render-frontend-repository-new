@@ -4607,3 +4607,48 @@ body.lang-out .editor > * {
         transition: none;
     }
 }
+
+
+@media (max-width: 480px) {
+    .sidebar-top {
+        gap: 10px;
+    }
+
+    .new-note {
+        height: 38px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .new-note::before {
+        border-radius: 12px;
+    }
+
+    .search-wrap {
+        height: 40px;
+        gap: 6px;
+        padding: 0 8px;
+        border-radius: 12px;
+    }
+
+    .search-filter-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+    }
+
+    .search-filter-btn img {
+        width: 14px;
+        height: 14px;
+    }
+
+    .search-sort-btn svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    #searchInput {
+        font-size: 13px;
+    }
+}
