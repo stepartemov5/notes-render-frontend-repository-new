@@ -5388,9 +5388,13 @@ import {
         });
     }
     window.addEventListener('resize', syncAllSelectorThumbs);
+    let themeTransitionTimer = null;
     function applyTheme(theme, transition = false) {
         const root = document.documentElement;
-        root.classList.add('theme-switching');
+        if (transition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            clearTimeout(themeTransitionTimer);
+            root.classList.add('theme-transition');
+        }
         const update = () => {
             const actualTheme = theme === "system"
                 ? (window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -5413,7 +5417,11 @@ import {
             updateWelcomeThemeIcon();
         };
         update();
-        requestAnimationFrame(() => root.classList.remove('theme-switching'));
+        if (transition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            themeTransitionTimer = setTimeout(() => root.classList.remove('theme-transition'), 260);
+        } else {
+            root.classList.remove('theme-transition');
+        }
     }
     function loadTheme() {
         applyTheme(themeSetting());
