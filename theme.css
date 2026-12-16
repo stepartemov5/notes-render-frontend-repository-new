@@ -4849,10 +4849,6 @@ body.settings-open .settings-panel {
 }
 
 
-.brand-name-classic {
-    display: none;
-}
-
 .ui-style-caption {
     margin: -4px 0 14px;
     color: var(--desc);
@@ -5148,12 +5144,7 @@ body.settings-open .settings-panel {
     }
 }
 
-html[data-ui-style="classic"] .brand-name {
-    display: none;
-}
-
-html[data-ui-style="classic"] .brand-name-classic {
-    display: inline-flex;
+html[data-ui-style="classic"] .sidebar-top > .app-header .brand-name {
     color: var(--text);
     font-family: 'PT Root UI', system-ui, sans-serif;
     font-size: 20px;
@@ -5501,7 +5492,7 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
         flex-basis: 34px;
     }
 
-    html[data-ui-style="classic"] .brand-name-classic {
+    html[data-ui-style="classic"] .sidebar-top > .app-header .brand-name {
         font-size: 34px;
         line-height: 1;
     }
@@ -5572,7 +5563,7 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
         min-height: 136px;
     }
 
-    html[data-ui-style="classic"] .brand-name-classic {
+    html[data-ui-style="classic"] .sidebar-top > .app-header .brand-name {
         font-size: 27px;
     }
 
