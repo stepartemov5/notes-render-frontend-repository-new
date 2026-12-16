@@ -4778,18 +4778,16 @@ body.lang-out .editor > * {
 
 
 .sidebar-top > .app-header .new-note {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: 0;
+    flex: 0 0 34px;
+    width: 34px;
+    min-width: 34px;
     height: 34px;
-    padding: 0 12px;
-    gap: 6px;
+    padding: 0;
+    gap: 0;
     border-radius: 10px;
-    font-size: 12px;
-    white-space: nowrap;
 }
 
 .sidebar-top > .app-header .new-note img {
-    width: 15px;
-    height: 15px;
+    width: 16px;
+    height: 16px;
 }
