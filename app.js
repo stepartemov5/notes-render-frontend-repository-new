@@ -67,6 +67,7 @@ import {
     const $$ = sel => Array.from(document.querySelectorAll(sel));
     const el = {
         settingsBtn: $('#settingsBtn'),
+        themeToggle: $('#themeToggle'),
         settingsPanel: $('#settingsPanel'),
         closeSettingsBtn: $('#closeSettingsBtn'),
         loginBtn: $('#loginBtn'),
@@ -5395,6 +5396,12 @@ import {
     }
     window.addEventListener('resize', syncAllSelectorThumbs);
     let themeTransitionTimer = null;
+    function updateHeaderThemeToggle() {
+        const icon = el.themeToggle?.querySelector('img');
+        if (!icon)
+            return;
+        icon.src = document.documentElement.getAttribute('data-theme') === 'dark' ? 'sun.svg' : 'moon.svg';
+    }
     function applyTheme(theme, transition = false) {
         const root = document.documentElement;
         const actualTheme = theme === "system"
@@ -5421,6 +5428,7 @@ import {
                 themeColor.content = panel || (actualTheme === 'dark' ? '#000000' : '#ffffff');
             }
             updateWelcomeThemeIcon();
+            updateHeaderThemeToggle();
         };
         if (!shouldTransition) {
             root.classList.remove('theme-transition');
@@ -7330,6 +7338,10 @@ import {
             el.trashList.classList.toggle('collapsed');
         });
         el.settingsBtn.addEventListener('click', openSettings);
+        el.themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            applyTheme(currentTheme === 'dark' ? 'light' : 'dark', true);
+        });
         el.closeSettingsBtn.addEventListener('click', closeSettings);
         el.themeOptions.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true)));
         document.querySelectorAll('.lang-option').forEach(btn => {
