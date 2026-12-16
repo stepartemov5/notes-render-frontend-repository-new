@@ -69,6 +69,7 @@ import {
         settingsPanel: $('#settingsPanel'),
         closeSettingsBtn: $('#closeSettingsBtn'),
         loginBtn: $('#loginBtn'),
+        settingsBtn: $('#settingsBtn'),
         welcomeScreen: $('#welcomeScreen'),
         welcomeActionArea: $('#welcomeActionArea'),
         newNoteBtn: $('#newNoteBtn'),
@@ -5381,6 +5382,7 @@ import {
         syncNotification = null;
     }
     function openSettings() {
+        closeAccountPanel();
         closeFilterDropdown();
         closeSortDropdown();
         el.settingsPanel.classList.add('open');
@@ -7419,6 +7421,7 @@ import {
                 showDeleteConfirmNotification(activeNoteId);
         });
         el.loginBtn.addEventListener('click', toggleAccountPanel);
+        el.settingsBtn.addEventListener('click', openSettings);
         setupAutoLockSettings();
         setupGoogleSans();
         setupFind();
