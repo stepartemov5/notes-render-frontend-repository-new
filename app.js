@@ -66,7 +66,6 @@ import {
     const $ = sel => document.querySelector(sel);
     const $$ = sel => Array.from(document.querySelectorAll(sel));
     const el = {
-        settingsBtn: $('#settingsBtn'),
         settingsPanel: $('#settingsPanel'),
         closeSettingsBtn: $('#closeSettingsBtn'),
         loginBtn: $('#loginBtn'),
@@ -3753,6 +3752,12 @@ import {
         card.innerHTML = `
         <div class="account-panel-title"></div>
         <p class="account-panel-text"></p>
+        <div class="account-panel-list account-panel-settings-list">
+            <button type="button" class="account-panel-option" data-act="settings">
+                <img class="account-panel-option-icon" src="settings.svg">
+                <span>${t('Настройки')}</span>
+            </button>
+        </div>
         <div class="account-panel-providers">${providerButtonsHtml('provider-btn provider-btn-sm')}</div>
         <p class="account-panel-terms">
             ${t('Продолжая, вы соглашаетесь с')} <a href="/terms" target="_blank" rel="noopener noreferrer">${t('условиями использования')}</a> ${t('и')} <a href="/privacy" target="_blank" rel="noopener noreferrer">${t('политикой конфиденциальности')}</a>
@@ -3769,6 +3774,10 @@ import {
         card.querySelector('.account-panel-text').textContent =
             options.text || t('Выберите способ входа. При первом входе аккаунт создастся автоматически : без анкет и лишних шагов.');
         bindProviderButtons(card);
+        card.querySelector('[data-act="settings"]').addEventListener('click', () => {
+            closeAccountPanel();
+            openSettings();
+        });
         card.querySelector('[data-provider]').focus();
     }
     function renderAccountCard(card) {
@@ -3781,6 +3790,10 @@ import {
             </div>
         </div>
         <div class="account-panel-list">
+            <button type="button" class="account-panel-option" data-act="settings">
+                <img class="account-panel-option-icon" src="settings.svg">
+                <span>${t('Настройки')}</span>
+            </button>
             <button type="button" class="account-panel-option" data-act="switch">
                 <img class="account-panel-option-icon" src="enter.svg">
                 <span>${t('Сменить аккаунт')}</span>
@@ -3805,6 +3818,10 @@ import {
         }
         card.querySelector('.account-panel-info strong').textContent = name;
         card.querySelector('.account-panel-info span').textContent = currentUser.email || '';
+        card.querySelector('[data-act="settings"]').addEventListener('click', () => {
+            closeAccountPanel();
+            openSettings();
+        });
         card.querySelector('[data-act="switch"]').addEventListener('click', () => openAccountPanel('switch'));
         card.querySelector('[data-act="logout"]').addEventListener('click', () => openAccountPanel('logout'));
         card.querySelector('[data-act="switch"]').focus();
@@ -7329,7 +7346,6 @@ import {
             el.trashHeader.classList.toggle('collapsed');
             el.trashList.classList.toggle('collapsed');
         });
-        el.settingsBtn.addEventListener('click', openSettings);
         el.closeSettingsBtn.addEventListener('click', closeSettings);
         el.themeOptions.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true)));
         document.querySelectorAll('.lang-option').forEach(btn => {
