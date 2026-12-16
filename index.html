@@ -35,8 +35,12 @@
         const savedStyle = localStorage.getItem("startNotes.uiStyle");
         const styles = ["classic", "updated", "minimal"];
         document.documentElement.setAttribute("data-ui-style", styles.includes(savedStyle) ? savedStyle : "updated");
+        const savedEditor = localStorage.getItem("startNotes.editorStyle");
+        const editors = ["classic", "sheet", "focus"];
+        document.documentElement.setAttribute("data-editor-style", editors.includes(savedEditor) ? savedEditor : "classic");
     } catch {
         document.documentElement.setAttribute("data-ui-style", "updated");
+        document.documentElement.setAttribute("data-editor-style", "classic");
     }
     document.documentElement.classList.add("auth-pending");
     setTimeout(() => document.documentElement.classList.remove("auth-pending"), 15000);
@@ -325,7 +329,6 @@
                     </div>
                     <div class="settings-group ui-style-group">
                         <div class="settings-title">Стиль интерфейса</div>
-                        <p class="ui-style-caption">Выберите оформление списка заметок</p>
                         <div class="ui-style-options" role="radiogroup">
                             <button type="button" class="ui-style-option" data-ui-style-choice="classic" role="radio" aria-checked="false">
                                 <span class="ui-style-preview ui-preview-classic">
@@ -360,11 +363,14 @@
                                     <span class="ui-preview-header">
                                         <img src="логотип заметки.svg" class="ui-preview-logo">
                                         <span class="ui-preview-brand">notes</span>
-                                        <span class="ui-preview-plus"><span class="ui-preview-icon ui-preview-add"></span></span>
+                                        <span class="ui-preview-icon ui-preview-gear"></span>
                                     </span>
-                                    <span class="ui-preview-search">
-                                        <span class="ui-preview-icon ui-preview-find"></span>
-                                        <span>Найти заметку</span>
+                                    <span class="ui-preview-row">
+                                        <span class="ui-preview-search">
+                                            <span class="ui-preview-icon ui-preview-find"></span>
+                                            <span>Найти заметку</span>
+                                        </span>
+                                        <span class="ui-preview-compose"><span class="ui-preview-icon ui-preview-edit"></span></span>
                                     </span>
                                     <span class="ui-preview-note active">
                                         <span class="ui-preview-note-title">Запуск приложения</span>
@@ -377,8 +383,8 @@
                                 </span>
                                 <span class="ui-style-option-foot">
                                     <span class="ui-style-option-info">
-                                        <span class="ui-style-option-name">Обновлённый</span>
-                                        <span class="ui-style-option-description">Компактный плюс с подписью при наведении</span>
+                                        <span class="ui-style-option-name">Компактный</span>
+                                        <span class="ui-style-option-description">Поиск и новая заметка в одной строке</span>
                                     </span>
                                     <span class="ui-style-selected"></span>
                                 </span>
@@ -389,13 +395,15 @@
                                         <img src="логотип заметки.svg" class="ui-preview-logo">
                                         <span class="ui-preview-brand">notes</span>
                                     </span>
-                                    <span class="ui-preview-action">
-                                        <span class="ui-preview-icon ui-preview-add"></span>
-                                        <span>Добавить заметку</span>
-                                    </span>
-                                    <span class="ui-preview-search">
-                                        <span class="ui-preview-icon ui-preview-find"></span>
-                                        <span>Найти заметку</span>
+                                    <span class="ui-preview-card">
+                                        <span class="ui-preview-action">
+                                            <span class="ui-preview-badge"><span class="ui-preview-icon"></span></span>
+                                            <span>Добавить заметку</span>
+                                        </span>
+                                        <span class="ui-preview-search">
+                                            <span class="ui-preview-icon ui-preview-find"></span>
+                                            <span>Найти заметку</span>
+                                        </span>
                                     </span>
                                     <span class="ui-preview-note active">
                                         <span class="ui-preview-note-title">Запуск приложения</span>
@@ -405,7 +413,115 @@
                                 <span class="ui-style-option-foot">
                                     <span class="ui-style-option-info">
                                         <span class="ui-style-option-name">Минималистичный</span>
-                                        <span class="ui-style-option-description">Контурная кнопка с постоянной подписью</span>
+                                        <span class="ui-style-option-description">Одна карточка и полоска у открытой заметки</span>
+                                    </span>
+                                    <span class="ui-style-selected"></span>
+                                </span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="settings-group ui-style-group">
+                        <div class="settings-title">Стиль редактора</div>
+                        <div class="ui-style-options" role="radiogroup">
+                            <button type="button" class="ui-style-option active" data-editor-style-choice="classic" role="radio" aria-checked="true">
+                                <span class="ui-style-preview ed-preview ed-preview-classic">
+                                    <span class="ed-preview-title">Запуск приложения</span>
+                                    <span class="ed-preview-tools">
+                                        <span class="ed-preview-group">
+                                            <span class="ed-preview-tool" style="--tool: url('bold.svg')"></span>
+                                            <span class="ed-preview-tool" style="--tool: url('italic.svg')"></span>
+                                            <span class="ed-preview-tool" style="--tool: url('strikethrough.svg')"></span>
+                                        </span>
+                                        <span class="ed-preview-group">
+                                            <span class="ed-preview-tool" style="--tool: url('h1.svg')"></span>
+                                            <span class="ed-preview-tool" style="--tool: url('h2.svg')"></span>
+                                        </span>
+                                        <span class="ed-preview-group">
+                                            <span class="ed-preview-tool" style="--tool: url('list-ul.svg')"></span>
+                                            <span class="ed-preview-tool" style="--tool: url('checklist.svg')"></span>
+                                        </span>
+                                        <span class="ed-preview-group">
+                                            <span class="ed-preview-tool" style="--tool: url('table.svg')"></span>
+                                            <span class="ed-preview-tool" style="--tool: url('formula.svg')"></span>
+                                        </span>
+                                    </span>
+                                    <span class="ed-preview-item done"><span>сверить API и интеграции</span></span>
+                                    <span class="ed-preview-item done"><span>обновить документацию</span></span>
+                                    <span class="ed-preview-item"><span>подготовить релиз</span></span>
+                                </span>
+                                <span class="ui-style-option-foot">
+                                    <span class="ui-style-option-info">
+                                        <span class="ui-style-option-name">Классический</span>
+                                        <span class="ui-style-option-description">Инструменты блоками под названием</span>
+                                    </span>
+                                    <span class="ui-style-selected"></span>
+                                </span>
+                            </button>
+                            <button type="button" class="ui-style-option" data-editor-style-choice="sheet" role="radio" aria-checked="false">
+                                <span class="ui-style-preview ed-preview ed-preview-sheet">
+                                    <span class="ed-preview-page">
+                                        <span class="ed-preview-tools">
+                                            <span class="ed-preview-group">
+                                                <span class="ed-preview-tool" style="--tool: url('bold.svg')"></span>
+                                                <span class="ed-preview-tool" style="--tool: url('italic.svg')"></span>
+                                                <span class="ed-preview-tool" style="--tool: url('strikethrough.svg')"></span>
+                                            </span>
+                                            <span class="ed-preview-group">
+                                                <span class="ed-preview-tool" style="--tool: url('h1.svg')"></span>
+                                                <span class="ed-preview-tool" style="--tool: url('h2.svg')"></span>
+                                            </span>
+                                            <span class="ed-preview-group">
+                                                <span class="ed-preview-tool" style="--tool: url('list-ul.svg')"></span>
+                                                <span class="ed-preview-tool" style="--tool: url('checklist.svg')"></span>
+                                            </span>
+                                            <span class="ed-preview-group">
+                                                <span class="ed-preview-tool" style="--tool: url('table.svg')"></span>
+                                                <span class="ed-preview-tool" style="--tool: url('formula.svg')"></span>
+                                            </span>
+                                        </span>
+                                        <span class="ed-preview-title">Запуск приложения</span>
+                                        <span class="ed-preview-item done"><span>сверить API и интеграции</span></span>
+                                        <span class="ed-preview-item done"><span>обновить документацию</span></span>
+                                        <span class="ed-preview-item"><span>подготовить релиз</span></span>
+                                    </span>
+                                </span>
+                                <span class="ui-style-option-foot">
+                                    <span class="ui-style-option-info">
+                                        <span class="ui-style-option-name">Лист</span>
+                                        <span class="ui-style-option-description">Страница с полями, инструменты сверху</span>
+                                    </span>
+                                    <span class="ui-style-selected"></span>
+                                </span>
+                            </button>
+                            <button type="button" class="ui-style-option" data-editor-style-choice="focus" role="radio" aria-checked="false">
+                                <span class="ui-style-preview ed-preview ed-preview-focus">
+                                    <span class="ed-preview-title">Запуск приложения</span>
+                                    <span class="ed-preview-item done"><span>сверить API и интеграции</span></span>
+                                    <span class="ed-preview-item"><span>подготовить релиз</span></span>
+                                    <span class="ed-preview-tools">
+                                        <span class="ed-preview-group">
+                                            <span class="ed-preview-tool" style="--tool: url('bold.svg')"></span>
+                                            <span class="ed-preview-tool" style="--tool: url('italic.svg')"></span>
+                                            <span class="ed-preview-tool" style="--tool: url('strikethrough.svg')"></span>
+                                        </span>
+                                        <span class="ed-preview-group">
+                                            <span class="ed-preview-tool" style="--tool: url('h1.svg')"></span>
+                                            <span class="ed-preview-tool" style="--tool: url('h2.svg')"></span>
+                                        </span>
+                                        <span class="ed-preview-group">
+                                            <span class="ed-preview-tool" style="--tool: url('list-ul.svg')"></span>
+                                            <span class="ed-preview-tool" style="--tool: url('checklist.svg')"></span>
+                                        </span>
+                                        <span class="ed-preview-group">
+                                            <span class="ed-preview-tool" style="--tool: url('table.svg')"></span>
+                                            <span class="ed-preview-tool" style="--tool: url('formula.svg')"></span>
+                                        </span>
+                                    </span>
+                                </span>
+                                <span class="ui-style-option-foot">
+                                    <span class="ui-style-option-info">
+                                        <span class="ui-style-option-name">Фокус</span>
+                                        <span class="ui-style-option-description">Текст по центру и плавающая панель</span>
                                     </span>
                                     <span class="ui-style-selected"></span>
                                 </span>
