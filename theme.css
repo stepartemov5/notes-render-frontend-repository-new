@@ -1,3 +1,51 @@
+@property --background {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #f7f8fa;
+}
+
+@property --panel {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #ffffff;
+}
+
+@property --text {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #1d2024;
+}
+
+@property --desc {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #6b7280;
+}
+
+@property --border {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #e7eaee;
+}
+
+@property --accent {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #fbd438;
+}
+
+@property --accent-text {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #1d2024;
+}
+
+@property --accent-subtle {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: rgba(251, 212, 56, 0.16);
+}
+
 :root {
     --theme-muted-filter: brightness(0) saturate(100%) invert(49%) sepia(6%) saturate(380%) hue-rotate(180deg) brightness(94%) contrast(86%);
     --theme-accent-filter: brightness(0) saturate(100%) invert(47%) sepia(74%) saturate(2575%) hue-rotate(207deg) brightness(101%) contrast(101%);
