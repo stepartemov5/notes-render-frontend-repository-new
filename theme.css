@@ -1,49 +1,8 @@
-@property --background {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #f7f8fa;
-}
-
-@property --panel {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #ffffff;
-}
-
-@property --text {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #1d2024;
-}
-
-@property --desc {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #6b7280;
-}
-
-@property --border {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #e7eaee;
-}
-
-@property --accent {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #fbd438;
-}
-
-@property --accent-text {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #1d2024;
-}
-
-@property --accent-subtle {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: rgba(251, 212, 56, 0.16);
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition: none !important;
+    animation: none !important;
 }
 
 :root {
