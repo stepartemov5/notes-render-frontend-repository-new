@@ -33,11 +33,14 @@
 
         document.documentElement.setAttribute("data-theme", theme);
         const savedStyle = localStorage.getItem("startNotes.uiStyle");
-        const styles = ["classic", "updated", "minimal"];
+        const styles = ["classic", "updated"];
         document.documentElement.setAttribute("data-ui-style", styles.includes(savedStyle) ? savedStyle : "updated");
         const savedEditor = localStorage.getItem("startNotes.editorStyle");
         const editors = ["classic", "focus"];
         document.documentElement.setAttribute("data-editor-style", editors.includes(savedEditor) ? savedEditor : "classic");
+        document.documentElement.setAttribute("data-toolbar-dock", "bottom");
+        document.documentElement.setAttribute("data-toolbar-small", "false");
+        localStorage.removeItem("startNotes.toolbar");
     } catch {
         document.documentElement.setAttribute("data-ui-style", "updated");
         document.documentElement.setAttribute("data-editor-style", "classic");
@@ -393,33 +396,6 @@
                                     <span class="ui-style-selected"></span>
                                 </span>
                             </button>
-                            <button type="button" class="ui-style-option" data-ui-style-choice="minimal" role="radio" aria-checked="false">
-                                <span class="ui-style-preview ui-preview-minimal">
-                                    <span class="ui-preview-header">
-                                        <img src="логотип заметки.svg" class="ui-preview-logo">
-                                        <span class="ui-preview-brand">notes</span>
-                                    </span>
-                                    <span class="ui-preview-action">
-                                        <span class="ui-preview-badge"><span class="ui-preview-icon"></span></span>
-                                        <span>Добавить заметку</span>
-                                    </span>
-                                    <span class="ui-preview-search">
-                                        <span class="ui-preview-icon ui-preview-find"></span>
-                                        <span>Найти заметку</span>
-                                    </span>
-                                    <span class="ui-preview-note active">
-                                        <span class="ui-preview-note-title">Запуск приложения</span>
-                                        <span class="ui-preview-note-meta">сегодня</span>
-                                    </span>
-                                </span>
-                                <span class="ui-style-option-foot">
-                                    <span class="ui-style-option-info">
-                                        <span class="ui-style-option-name">Минималистичный</span>
-                                        <span class="ui-style-option-description">Мягкая кнопка и полоска у открытой заметки</span>
-                                    </span>
-                                    <span class="ui-style-selected"></span>
-                                </span>
-                            </button>
                         </div>
                     </div>
                     <div class="settings-group ui-style-group">
@@ -621,7 +597,6 @@
             </div>
         </div>
         <div class="toolbar">
-            <button type="button" class="toolbar-grip" id="toolbarGrip"><span></span></button>
             <div class="toolbar-group">
                 <button data-action="bold"><img src="bold.svg"></button>
                 <button data-action="italic"><img src="italic.svg"></button>
@@ -663,7 +638,6 @@
                 <button id="formulaBtn" type="button"><img src="formula.svg"></button>
                 <button id="googleSansBtn" class="google-sans-part" type="button"><img src="google.svg"></button>
             </div>
-            <button type="button" class="toolbar-toggle" id="toolbarToggle"><span></span></button>
         </div>
 
         <div class="find-bar" id="findBar" hidden>
