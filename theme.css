@@ -4578,3 +4578,41 @@ body.lang-out .editor > * {
     filter: none;
     pointer-events: none;
 }
+
+
+.theme-selector {
+    position: relative;
+    isolation: isolate;
+}
+
+.theme-selector::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: var(--selector-left, 4px);
+    width: var(--selector-width, calc((100% - 16px) / 3));
+    border-radius: calc(var(--radius-sm) - 2px);
+    background: var(--panel);
+    box-shadow: var(--shadow-sm);
+    pointer-events: none;
+    transition: left 0.38s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s var(--ease);
+}
+
+.theme-option {
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    box-shadow: none;
+}
+
+.theme-option.active {
+    background: transparent;
+    box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-selector::before {
+        transition: none;
+    }
+}
