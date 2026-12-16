@@ -84,7 +84,7 @@ import {
         sidebarFooter: $('.sidebar-footer'),
         sidebarHeader: $('.sidebar-top > .app-header'),
         footerRow: $('.footer-row'),
-        uiStyleOptions: $('[data-ui-style-choice]'),
+        uiStyleOptions: $$('[data-ui-style-choice]'),
         loginBtn: $('#loginBtn'),
         settingsBtn: $('#settingsBtn'),
         welcomeScreen: $('#welcomeScreen'),
