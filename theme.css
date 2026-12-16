@@ -2884,7 +2884,7 @@ textarea,
 }
 
 .find-prev-btn img {
-    transform: rotate(180deg);
+    transform: rotate(360deg);
 }
 
 .find-case-btn {
