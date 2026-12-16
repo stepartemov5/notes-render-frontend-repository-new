@@ -307,6 +307,5 @@
 }
 
 body.settings-open .sidebar-footer .account-panel {
-    visibility: hidden;
-    pointer-events: none;
+    display: none;
 }
