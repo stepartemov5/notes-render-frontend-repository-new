@@ -3,31 +3,18 @@ html.theme-transition .sidebar,
 html.theme-transition .editor,
 html.theme-transition .sidebar-shell,
 html.theme-transition .sidebar-top,
-html.theme-transition .note-card,
-html.theme-transition .note-content,
 html.theme-transition .settings-panel,
 html.theme-transition .settings-header,
-html.theme-transition .settings-section,
 html.theme-transition .search-wrap,
 html.theme-transition .toolbar,
 html.theme-transition .note-tags,
-html.theme-transition .tag,
-html.theme-transition .tag-suggestions,
 html.theme-transition .notification,
 html.theme-transition .trash-banner,
 html.theme-transition .autolock-menu,
 html.theme-transition .account-panel,
-html.theme-transition .secret-inline-panel,
-html.theme-transition .brand-text h1,
-html.theme-transition .note-card-title,
-html.theme-transition .note-card-preview,
-html.theme-transition .settings-panel button,
-html.theme-transition .settings-panel input,
-html.theme-transition .editor input,
-html.theme-transition .editor textarea,
-html.theme-transition .editor button {
-    transition-property: background-color, color, border-color;
-    transition-duration: 220ms;
+html.theme-transition .secret-inline-panel {
+    transition-property: background-color, border-color;
+    transition-duration: 160ms;
     transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -37,33 +24,19 @@ html.theme-transition .editor button {
     html.theme-transition .editor,
     html.theme-transition .sidebar-shell,
     html.theme-transition .sidebar-top,
-    html.theme-transition .note-card,
-    html.theme-transition .note-content,
     html.theme-transition .settings-panel,
     html.theme-transition .settings-header,
-    html.theme-transition .settings-section,
     html.theme-transition .search-wrap,
     html.theme-transition .toolbar,
     html.theme-transition .note-tags,
-    html.theme-transition .tag,
-    html.theme-transition .tag-suggestions,
     html.theme-transition .notification,
     html.theme-transition .trash-banner,
     html.theme-transition .autolock-menu,
     html.theme-transition .account-panel,
-    html.theme-transition .secret-inline-panel,
-    html.theme-transition .brand-text h1,
-    html.theme-transition .note-card-title,
-    html.theme-transition .note-card-preview,
-    html.theme-transition .settings-panel button,
-    html.theme-transition .settings-panel input,
-    html.theme-transition .editor input,
-    html.theme-transition .editor textarea,
-    html.theme-transition .editor button {
+    html.theme-transition .secret-inline-panel {
         transition: none;
     }
 }
-
 :root {
     --theme-muted-filter: brightness(0) saturate(100%) invert(49%) sepia(6%) saturate(380%) hue-rotate(180deg) brightness(94%) contrast(86%);
     --theme-accent-filter: brightness(0) saturate(100%) invert(47%) sepia(74%) saturate(2575%) hue-rotate(207deg) brightness(101%) contrast(101%);
