@@ -32,7 +32,12 @@
                 : savedTheme;
 
         document.documentElement.setAttribute("data-theme", theme);
-    } catch {}
+        const savedStyle = localStorage.getItem("startNotes.uiStyle");
+        const styles = ["classic", "updated", "minimal"];
+        document.documentElement.setAttribute("data-ui-style", styles.includes(savedStyle) ? savedStyle : "updated");
+    } catch {
+        document.documentElement.setAttribute("data-ui-style", "updated");
+    }
     document.documentElement.classList.add("auth-pending");
     setTimeout(() => document.documentElement.classList.remove("auth-pending"), 15000);
 })();
@@ -219,6 +224,7 @@
                             <img src="santa-hat.svg" class="santa-hat" alt="">
                         </span>
                         <span class="brand-name">notes</span>
+                        <span class="brand-name-classic">Заметки</span>
                     </a>
                     <button class="new-note" id="newNoteBtn">
                         <img src="plus.svg">
@@ -243,6 +249,77 @@
                         <h3>Настройки</h3>
                     </div>
                     <div class="settings-scroll">
+                    <div class="settings-group ui-style-group">
+                        <div class="settings-title">Стиль интерфейса</div>
+                        <p class="ui-style-caption">Выберите оформление списка заметок</p>
+                        <div class="ui-style-options" role="radiogroup">
+                            <button type="button" class="ui-style-option" data-ui-style-choice="classic" role="radio" aria-checked="false">
+                                <span class="ui-style-preview ui-preview-classic">
+                                    <span class="ui-preview-header">
+                                        <span class="ui-preview-mark"></span>
+                                        <span class="ui-preview-brand">Заметки</span>
+                                        <span class="ui-preview-gear"></span>
+                                    </span>
+                                    <span class="ui-preview-action">
+                                        <span class="ui-preview-plus">+</span>
+                                        <span>Новая заметка</span>
+                                    </span>
+                                    <span class="ui-preview-search">
+                                        <span class="ui-preview-search-icon"></span>
+                                        <span class="ui-preview-search-line"></span>
+                                    </span>
+                                </span>
+                                <span class="ui-style-option-info">
+                                    <span class="ui-style-option-name">Классический</span>
+                                    <span class="ui-style-option-description">Крупная кнопка и настройки в шапке</span>
+                                </span>
+                                <span class="ui-style-selected"></span>
+                            </button>
+                            <button type="button" class="ui-style-option active" data-ui-style-choice="updated" role="radio" aria-checked="true">
+                                <span class="ui-style-preview ui-preview-updated">
+                                    <span class="ui-preview-header">
+                                        <span class="ui-preview-mark"></span>
+                                        <span class="ui-preview-brand">notes</span>
+                                        <span class="ui-preview-mini-plus">+</span>
+                                    </span>
+                                    <span class="ui-preview-search">
+                                        <span class="ui-preview-search-icon"></span>
+                                        <span class="ui-preview-search-line"></span>
+                                    </span>
+                                    <span class="ui-preview-bottom">
+                                        <span></span>
+                                        <span class="ui-preview-gear"></span>
+                                    </span>
+                                </span>
+                                <span class="ui-style-option-info">
+                                    <span class="ui-style-option-name">Обновлённый</span>
+                                    <span class="ui-style-option-description">Компактный плюс с подписью при наведении</span>
+                                </span>
+                                <span class="ui-style-selected"></span>
+                            </button>
+                            <button type="button" class="ui-style-option" data-ui-style-choice="minimal" role="radio" aria-checked="false">
+                                <span class="ui-style-preview ui-preview-minimal">
+                                    <span class="ui-preview-header">
+                                        <span class="ui-preview-mark"></span>
+                                        <span class="ui-preview-brand">notes</span>
+                                    </span>
+                                    <span class="ui-preview-action">
+                                        <span class="ui-preview-plus">+</span>
+                                        <span>Добавить заметку</span>
+                                    </span>
+                                    <span class="ui-preview-search">
+                                        <span class="ui-preview-search-icon"></span>
+                                        <span class="ui-preview-search-line"></span>
+                                    </span>
+                                </span>
+                                <span class="ui-style-option-info">
+                                    <span class="ui-style-option-name">Минималистичный</span>
+                                    <span class="ui-style-option-description">Контурная кнопка с постоянной подписью</span>
+                                </span>
+                                <span class="ui-style-selected"></span>
+                            </button>
+                        </div>
+                    </div>
                     <div class="settings-group">
                         <div class="settings-title">Тема оформления</div>
                         <div class="theme-selector">
