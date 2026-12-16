@@ -5410,15 +5410,7 @@ import {
             }
             updateWelcomeThemeIcon();
         };
-        const canAnimateTheme = transition
-            && typeof document.startViewTransition === 'function'
-            && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (canAnimateTheme) {
-            document.startViewTransition(() => update());
-        }
-        else {
-            update();
-        }
+        update();
     }
     function loadTheme() {
         applyTheme(themeSetting());
