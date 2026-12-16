@@ -5241,9 +5241,21 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::before {
 }
 
 html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn img {
+    display: none;
+}
+
+html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::after {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex: 0 0 20px;
+    order: -1;
     width: 20px;
     height: 20px;
-    filter: none;
+    background: var(--accent-text);
+    -webkit-mask: url('plus.svg') center / contain no-repeat;
+    mask: url('plus.svg') center / contain no-repeat;
+    content: "";
 }
 
 html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn span {
@@ -5807,7 +5819,8 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
         border-radius: 12px;
     }
 
-    html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn img {
+    html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::after {
+        flex-basis: 18px;
         width: 18px;
         height: 18px;
     }
