@@ -5397,17 +5397,22 @@ import {
     let themeTransitionTimer = null;
     function applyTheme(theme, transition = false) {
         const root = document.documentElement;
-        if (transition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            clearTimeout(themeTransitionTimer);
+        const actualTheme = theme === "system"
+            ? (window.matchMedia("(prefers-color-scheme: dark)").matches
+                ? "dark"
+                : "light")
+            : theme;
+        const shouldTransition = transition &&
+            !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+            root.getAttribute('data-theme') !== actualTheme;
+        clearTimeout(themeTransitionTimer);
+        if (shouldTransition) {
             root.classList.add('theme-transition');
+        } else {
+            root.classList.remove('theme-transition');
         }
         const update = () => {
-            const actualTheme = theme === "system"
-                ? (window.matchMedia("(prefers-color-scheme: dark)").matches
-                    ? "dark"
-                    : "light")
-                : theme;
-            document.documentElement.setAttribute("data-theme", actualTheme);
+            root.setAttribute("data-theme", actualTheme);
             el.themeOptions.forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme));
             const themeSelector = document.querySelector('.theme-selector:not(.lang-selector):not(.trash-days-selector)');
             syncSelectorThumb(themeSelector, themeSelector?.querySelector('.theme-option.active'));
@@ -5417,16 +5422,14 @@ import {
             catch (e) { }
             const themeColor = document.querySelector('meta[name="theme-color"]');
             if (themeColor) {
-                const panel = getComputedStyle(document.documentElement).getPropertyValue('--panel').trim();
+                const panel = getComputedStyle(root).getPropertyValue('--panel').trim();
                 themeColor.content = panel || (actualTheme === 'dark' ? '#000000' : '#ffffff');
             }
             updateWelcomeThemeIcon();
         };
         update();
-        if (transition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            themeTransitionTimer = setTimeout(() => root.classList.remove('theme-transition'), 260);
-        } else {
-            root.classList.remove('theme-transition');
+        if (shouldTransition) {
+            themeTransitionTimer = setTimeout(() => root.classList.remove('theme-transition'), 190);
         }
     }
     function loadTheme() {
