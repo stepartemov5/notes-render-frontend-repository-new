@@ -41,16 +41,7 @@
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
     --sidebar-width: 320px;
     --font-size-base: 16px;
-    --mono: 'JetBrains Mono', 'Cascadia Code', 'Menlo', ui-monospace, monospace;
-    transition:
-        --background 0.24s var(--ease),
-        --panel 0.24s var(--ease),
-        --text 0.24s var(--ease),
-        --desc 0.24s var(--ease),
-        --border 0.24s var(--ease),
-        --accent 0.24s var(--ease),
-        --accent-text 0.24s var(--ease),
-        --accent-subtle 0.24s var(--ease);
+    --mono: 'JetBrains Mono', 'Cascadia Code', 'Menlo', ui-monospace, monospace;
 }
 
 :root[data-theme="dark"] {
