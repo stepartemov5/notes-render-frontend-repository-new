@@ -4791,3 +4791,8 @@ body.lang-out .editor > * {
     width: 16px;
     height: 16px;
 }
+
+body.settings-open .sidebar-footer {
+    position: relative;
+    z-index: 31;
+}
