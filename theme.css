@@ -4680,12 +4680,44 @@ body.lang-out .editor > * {
 
 @media (hover: hover) {
     .sidebar-top > .app-header .settings-btn:hover img {
-        transform: rotate(180deg);
+        transform: rotate(360deg);
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .sidebar-top > .app-header .settings-btn img {
+        transition: none;
+    }
+}
+
+
+.sidebar-top > .app-header .theme-toggle {
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.sidebar-top > .app-header .theme-toggle img {
+    display: block;
+    width: 17px;
+    height: 17px;
+    filter: var(--icon-filter, none);
+    opacity: 1;
+    transition: transform 0.22s ease;
+}
+
+@media (hover: hover) {
+    .sidebar-top > .app-header .theme-toggle:hover img {
+        transform: rotate(-90deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-top > .app-header .theme-toggle img {
         transition: none;
     }
 }
