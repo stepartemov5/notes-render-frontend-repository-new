@@ -23,6 +23,18 @@ import {
         return APP_BUILD.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '');
     }
     const THEME_KEY = 'startNotes.theme';
+    const UI_STYLE_KEY = 'startNotes.uiStyle';
+    const UI_STYLE_KEYS = new Set(['classic', 'updated', 'minimal']);
+    function readUIStyle() {
+        try {
+            const saved = localStorage.getItem(UI_STYLE_KEY);
+            return UI_STYLE_KEYS.has(saved) ? saved : 'updated';
+        }
+        catch (e) {
+            return 'updated';
+        }
+    }
+    let activeUIStyle = readUIStyle();
     const FONT_KEY = 'startNotes.fontSize';
     const SEARCH_FILTER_KEY = 'startNotes.searchFilter';
     const TRASH_DAY_OPTIONS = [7, 15, 30];
@@ -70,6 +82,9 @@ import {
         settingsPanel: $('#settingsPanel'),
         sidebarShell: $('.sidebar-shell'),
         sidebarFooter: $('.sidebar-footer'),
+        sidebarHeader: $('.sidebar-top > .app-header'),
+        footerRow: $('.footer-row'),
+        uiStyleOptions: $('[data-ui-style-choice]'),
         loginBtn: $('#loginBtn'),
         settingsBtn: $('#settingsBtn'),
         welcomeScreen: $('#welcomeScreen'),
@@ -5383,6 +5398,34 @@ import {
         syncNotification.hide();
         syncNotification = null;
     }
+    function applyUIStyle(style, persist = true) {
+        const next = UI_STYLE_KEYS.has(style) ? style : 'updated';
+        activeUIStyle = next;
+        document.documentElement.dataset.uiStyle = next;
+        if (next === 'classic') {
+            el.sidebarHeader.insertBefore(el.settingsBtn, el.newNoteBtn);
+        }
+        else if (el.settingsBtn.parentElement !== el.footerRow) {
+            el.footerRow.appendChild(el.settingsBtn);
+        }
+        el.uiStyleOptions.forEach(option => {
+            const selected = option.dataset.uiStyleChoice === next;
+            option.classList.toggle('active', selected);
+            option.setAttribute('aria-checked', String(selected));
+        });
+        if (persist) {
+            try {
+                localStorage.setItem(UI_STYLE_KEY, next);
+            }
+            catch (e) { }
+        }
+        if (el.sidebarFooter && el.sidebarShell && el.settingsPanel) {
+            const footerHeight = Math.ceil(el.sidebarFooter.getBoundingClientRect().height);
+            el.sidebarShell.style.setProperty('--sidebar-footer-height', `${footerHeight}px`);
+            el.settingsPanel.style.bottom = `${footerHeight}px`;
+            el.settingsPanel.style.height = 'auto';
+        }
+    }
     function setupSettingsPanelBounds() {
         if (!el.sidebarShell || !el.sidebarFooter)
             return;
@@ -7346,6 +7389,7 @@ import {
     }
     function init() {
         loadTheme();
+        applyUIStyle(activeUIStyle, false);
         loadFontSize();
         loadSaveStatusVisibility();
         loadNoteStatsSetting();
@@ -7377,6 +7421,7 @@ import {
             el.trashHeader.classList.toggle('collapsed');
             el.trashList.classList.toggle('collapsed');
         });
+        el.uiStyleOptions.forEach(btn => btn.addEventListener('click', () => applyUIStyle(btn.dataset.uiStyleChoice)));
         el.themeOptions.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true)));
         document.querySelectorAll('.lang-option').forEach(btn => {
             btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
