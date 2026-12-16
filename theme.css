@@ -583,7 +583,7 @@ body.editor-fullscreen .sidebar {
     top: 0;
     left: 0;
     right: 0;
-    height: 100vh;
+    bottom: var(--sidebar-footer-height, 88px);
     background: var(--panel);
     z-index: 30;
     display: flex;
@@ -1725,7 +1725,7 @@ blockquote {
     }
 
     .settings-panel {
-        height: 100dvh;
+        height: auto;
         box-shadow: none;
     }
 }
