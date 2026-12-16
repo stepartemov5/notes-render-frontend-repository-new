@@ -4847,3 +4847,425 @@ body.settings-open .sidebar-footer {
 body.settings-open .settings-panel {
     transform: translateY(0);
 }
+
+
+.brand-name-classic {
+    display: none;
+}
+
+.ui-style-caption {
+    margin: -5px 0 13px;
+    color: var(--desc);
+    font-family: 'Manrope', system-ui, sans-serif;
+    font-size: 11.5px;
+    line-height: 1.45;
+}
+
+.ui-style-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.ui-style-option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+    padding: 7px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--background);
+    color: var(--text);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease);
+}
+
+.ui-style-option.active {
+    border-color: var(--accent);
+    background: var(--accent-subtle);
+}
+
+.ui-style-option:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.ui-style-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    height: 83px;
+    padding: 7px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    color: var(--text);
+    pointer-events: none;
+}
+
+.ui-preview-header {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    height: 15px;
+}
+
+.ui-preview-mark {
+    position: relative;
+    display: block;
+    width: 9px;
+    height: 12px;
+    flex: 0 0 9px;
+    border: 1.5px solid #f0c928;
+    border-radius: 2px;
+}
+
+.ui-preview-mark::after {
+    position: absolute;
+    top: 2px;
+    right: 1px;
+    width: 2px;
+    height: 6px;
+    border-left: 1px solid #f0c928;
+    content: "";
+}
+
+.ui-preview-brand {
+    overflow: hidden;
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.ui-preview-gear {
+    position: relative;
+    display: block;
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    margin-left: auto;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.72;
+}
+
+.ui-preview-gear::after {
+    position: absolute;
+    inset: 2px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    content: "";
+}
+
+.ui-preview-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    height: 26px;
+    flex: 0 0 26px;
+    overflow: hidden;
+    border-radius: 6px;
+    font-size: 7px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.ui-preview-plus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 10px;
+    height: 10px;
+    flex: 0 0 10px;
+    border: 1.2px solid currentColor;
+    border-radius: 50%;
+    font-size: 9px;
+    line-height: 1;
+}
+
+.ui-preview-search {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    height: 18px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+}
+
+.ui-preview-search-icon {
+    position: relative;
+    display: block;
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border: 1.2px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.7;
+}
+
+.ui-preview-search-icon::after {
+    position: absolute;
+    right: -3px;
+    bottom: -2px;
+    width: 3px;
+    height: 1px;
+    background: currentColor;
+    content: "";
+    transform: rotate(45deg);
+}
+
+.ui-preview-search-line {
+    display: block;
+    width: 54%;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--desc);
+    opacity: 0.3;
+}
+
+.ui-preview-bottom {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: auto;
+}
+
+.ui-preview-bottom > span:first-child {
+    display: block;
+    width: 40%;
+    height: 3px;
+    margin-right: auto;
+    border-radius: 3px;
+    background: var(--desc);
+    opacity: 0.24;
+}
+
+.ui-preview-mini-plus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 13px;
+    height: 13px;
+    margin-left: auto;
+    border-radius: 5px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 11px;
+    line-height: 1;
+}
+
+.ui-preview-classic .ui-preview-action {
+    background: #fbd438;
+    color: #1d2024;
+}
+
+.ui-preview-updated .ui-preview-action {
+    display: none;
+}
+
+.ui-preview-updated .ui-preview-search {
+    margin-top: 5px;
+}
+
+.ui-preview-minimal .ui-preview-action {
+    border: 1px solid var(--border);
+    background: var(--background);
+    color: var(--accent);
+}
+
+.ui-style-option-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+    padding: 0 2px 2px;
+}
+
+.ui-style-option-name {
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ui-style-option-description {
+    min-height: 27px;
+    color: var(--desc);
+    font-size: 9px;
+    line-height: 1.35;
+}
+
+.ui-style-selected {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: none;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.ui-style-option.active .ui-style-selected {
+    display: block;
+}
+
+html[data-ui-style="classic"] .brand-name {
+    display: none;
+}
+
+html[data-ui-style="classic"] .brand-name-classic {
+    display: inline-flex;
+    color: var(--text);
+    font-family: 'PT Root UI', system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+}
+
+html[data-ui-style="classic"] .sidebar-top > .app-header {
+    position: relative;
+    min-height: 90px;
+    align-items: flex-start;
+}
+
+html[data-ui-style="classic"] .sidebar-top > .app-header > #settingsBtn {
+    position: absolute;
+    top: -2px;
+    right: 0;
+    z-index: 32;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-color: transparent;
+    background: transparent;
+}
+
+html[data-ui-style="classic"] .sidebar-top > .app-header > #settingsBtn:hover {
+    border-color: transparent;
+    background: var(--accent-subtle);
+}
+
+html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn {
+    position: absolute;
+    top: 46px;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex: 0 0 44px;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    gap: 10px;
+    border-radius: 14px;
+    color: #1d2024;
+    transition: filter 0.16s var(--ease);
+}
+
+html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::before {
+    border-radius: 14px;
+    background: #fbd438;
+}
+
+html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn img {
+    width: 20px;
+    height: 20px;
+    filter: none;
+}
+
+html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn span {
+    max-width: none;
+    opacity: 1;
+    font-size: 14px;
+    font-weight: 700;
+    transition: none;
+}
+
+html[data-ui-style="classic"] .footer-row {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-ui-style="minimal"] .sidebar-top > .app-header {
+    position: relative;
+    min-height: 76px;
+    align-items: flex-start;
+}
+
+html[data-ui-style="minimal"] .sidebar-top > .app-header > #newNoteBtn {
+    position: absolute;
+    top: 40px;
+    right: 0;
+    left: 0;
+    display: flex;
+    flex: 0 0 32px;
+    justify-content: center;
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    padding: 0 12px;
+    gap: 7px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--background);
+    color: var(--accent);
+}
+
+html[data-ui-style="minimal"] .sidebar-top > .app-header > #newNoteBtn::before {
+    display: none;
+}
+
+html[data-ui-style="minimal"] .sidebar-top > .app-header > #newNoteBtn img {
+    width: 15px;
+    height: 15px;
+    filter: var(--theme-accent-filter);
+}
+
+html[data-ui-style="minimal"] .sidebar-top > .app-header > #newNoteBtn span {
+    max-width: none;
+    opacity: 1;
+    font-size: 12px;
+    font-weight: 600;
+    transition: none;
+}
+
+@media (max-width: 480px) {
+    .ui-style-options {
+        gap: 6px;
+    }
+
+    .ui-style-option {
+        padding: 6px;
+    }
+
+    .ui-style-preview {
+        height: 78px;
+        padding: 6px;
+    }
+
+    .ui-style-option-name {
+        font-size: 9.5px;
+    }
+
+    .ui-style-option-description {
+        font-size: 8.5px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-style-option {
+        transition: none;
+    }
+}
