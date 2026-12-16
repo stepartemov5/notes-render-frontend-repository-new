@@ -67,7 +67,6 @@ import {
     const $$ = sel => Array.from(document.querySelectorAll(sel));
     const el = {
         settingsPanel: $('#settingsPanel'),
-        closeSettingsBtn: $('#closeSettingsBtn'),
         loginBtn: $('#loginBtn'),
         settingsBtn: $('#settingsBtn'),
         welcomeScreen: $('#welcomeScreen'),
@@ -5387,12 +5386,14 @@ import {
         closeSortDropdown();
         el.settingsPanel.classList.add('open');
         el.body.classList.add('settings-open');
+        el.settingsBtn.querySelector('img').src = 'close.svg';
         syncAllSelectorThumbs();
     }
     function closeSettings() {
         hideTrashDaysConfirm();
         el.settingsPanel.classList.remove('open');
         el.body.classList.remove('settings-open');
+        el.settingsBtn.querySelector('img').src = 'settings.svg';
     }
     function syncSelectorThumb(selector, activeOption) {
         if (!selector || !activeOption)
@@ -7348,7 +7349,6 @@ import {
             el.trashHeader.classList.toggle('collapsed');
             el.trashList.classList.toggle('collapsed');
         });
-        el.closeSettingsBtn.addEventListener('click', closeSettings);
         el.themeOptions.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true)));
         document.querySelectorAll('.lang-option').forEach(btn => {
             btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
@@ -7421,7 +7421,12 @@ import {
                 showDeleteConfirmNotification(activeNoteId);
         });
         el.loginBtn.addEventListener('click', toggleAccountPanel);
-        el.settingsBtn.addEventListener('click', openSettings);
+        el.settingsBtn.addEventListener('click', () => {
+            if (el.settingsPanel.classList.contains('open'))
+                closeSettings();
+            else
+                openSettings();
+        });
         setupAutoLockSettings();
         setupGoogleSans();
         setupFind();
