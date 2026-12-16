@@ -63,10 +63,13 @@ import {
     let selectedNoteIds = new Set();
     let selectionBarEl = null;
     let bulkDeleteNotificationHide = null;
+    let settingsFooterResizeObserver = null;
     const $ = sel => document.querySelector(sel);
     const $$ = sel => Array.from(document.querySelectorAll(sel));
     const el = {
         settingsPanel: $('#settingsPanel'),
+        sidebarShell: $('.sidebar-shell'),
+        sidebarFooter: $('.sidebar-footer'),
         loginBtn: $('#loginBtn'),
         settingsBtn: $('#settingsBtn'),
         welcomeScreen: $('#welcomeScreen'),
@@ -5380,6 +5383,22 @@ import {
         syncNotification.hide();
         syncNotification = null;
     }
+    function setupSettingsPanelBounds() {
+        if (!el.sidebarShell || !el.sidebarFooter)
+            return;
+        const sync = () => {
+            const footerHeight = Math.ceil(el.sidebarFooter.getBoundingClientRect().height);
+            el.sidebarShell.style.setProperty('--sidebar-footer-height', `${footerHeight}px`);
+        };
+        sync();
+        if (typeof ResizeObserver !== 'undefined') {
+            settingsFooterResizeObserver = new ResizeObserver(sync);
+            settingsFooterResizeObserver.observe(el.sidebarFooter);
+        }
+        else {
+            window.addEventListener('resize', sync, { passive: true });
+        }
+    }
     function openSettings() {
         closeAccountPanel();
         closeFilterDropdown();
@@ -7427,6 +7446,7 @@ import {
             else
                 openSettings();
         });
+        setupSettingsPanelBounds();
         setupAutoLockSettings();
         setupGoogleSans();
         setupFind();
