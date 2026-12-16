@@ -1,3 +1,70 @@
+.footer-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    gap: 8px;
+}
+
+.footer-row > .account-panel {
+    grid-column: 1 / -1;
+    min-width: 0;
+}
+
+.footer-row .login-btn {
+    width: auto;
+    min-width: 0;
+}
+
+.login-btn strong {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.footer-settings-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--background);
+    cursor: pointer;
+    transition: border-color 0.15s var(--ease), background-color 0.15s var(--ease);
+}
+
+.footer-settings-btn img {
+    width: 18px;
+    height: 18px;
+    filter: var(--icon-filter, none);
+    opacity: 0.85;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.15s var(--ease), opacity 0.15s var(--ease);
+}
+
+.footer-settings-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .footer-settings-btn:hover {
+        border-color: var(--accent);
+        background: var(--accent-subtle);
+    }
+
+    .footer-settings-btn:hover img {
+        filter: var(--theme-accent-filter);
+        opacity: 1;
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .footer-settings-btn img {
+        transition: none;
+    }
+}
+
 .account-panel {
     display: grid;
     grid-template-rows: 0fr;
