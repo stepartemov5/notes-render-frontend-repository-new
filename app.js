@@ -36,7 +36,7 @@ import {
     }
     let activeUIStyle = readUIStyle();
     const EDITOR_STYLE_KEY = 'startNotes.editorStyle';
-    const EDITOR_STYLE_KEYS = new Set(['classic', 'sheet', 'focus']);
+    const EDITOR_STYLE_KEYS = new Set(['classic', 'focus']);
     function readEditorStyle() {
         try {
             const saved = localStorage.getItem(EDITOR_STYLE_KEY);
@@ -96,8 +96,6 @@ import {
         settingsPanel: $('#settingsPanel'),
         sidebarShell: $('.sidebar-shell'),
         sidebarFooter: $('.sidebar-footer'),
-        sidebarHeader: $('.sidebar-top > .app-header'),
-        footerRow: $('.footer-row'),
         uiStyleOptions: $$('[data-ui-style-choice]'),
         editorStyleOptions: $$('[data-editor-style-choice]'),
         loginBtn: $('#loginBtn'),
@@ -489,6 +487,7 @@ import {
     async function saveVaultMeta(meta) {
         await setDoc(doc(db, "users", currentUser.uid, "vault", "meta"), meta);
     }
+    const LEGAL_ORIGIN = 'https://cqnotes.pages.dev';
     const LEGAL_SEEN_KEY = 'startNotes.legalSeen.';
     const LEGAL_DOCS = {
         terms: { name: 'Условия использования', open: 'Открыть условия' },
@@ -571,7 +570,7 @@ import {
         `);
         legalNotification = { el: n, hide };
         n.querySelectorAll('[data-legal-open]').forEach(btn => {
-            btn.addEventListener('click', () => window.open(btn.dataset.legalOpen, '_blank', 'noopener,noreferrer'));
+            btn.addEventListener('click', () => window.open(new URL(btn.dataset.legalOpen, LEGAL_ORIGIN).href, '_blank', 'noopener,noreferrer'));
         });
         n.querySelector('.notification-confirm').addEventListener('click', () => {
             writeLegalSeen(user.uid, { ...readLegalSeen(user.uid), ...latest });
@@ -2914,6 +2913,16 @@ import {
             return false;
         }
     }
+    let blurRenderTimer = null;
+    function saveOnBlur() {
+        const note = getNote(activeNoteId);
+        const before = note && note.updatedAt;
+        persistActiveNote();
+        if (!note || note.updatedAt === before)
+            return;
+        clearTimeout(blurRenderTimer);
+        blurRenderTimer = setTimeout(renderNotesList, 320);
+    }
     let autosaveTimer = null;
     const SAVE_STATUS_KEY = 'startNotes.saveStatusVisible';
     let saveStatusVisible = true;
@@ -3882,15 +3891,16 @@ import {
             el.body.classList.remove('editor-fullscreen');
             updateFullscreenIcon();
         }
-        closeSettings();
         let panel = accountPanel && accountPanel.el;
         if (!panel) {
             panel = document.createElement('div');
             panel.className = 'account-panel';
             panel.innerHTML = '<div class="account-panel-inner"><div class="account-panel-card"></div></div>';
             el.loginBtn.before(panel);
-            void panel.offsetHeight;
-            panel.classList.add('open');
+            requestAnimationFrame(() => {
+                if (accountPanel && accountPanel.el === panel)
+                    panel.classList.add('open');
+            });
             document.addEventListener('mousedown', handleAccountPanelOutsideClick);
             document.addEventListener('keydown', handleAccountPanelKeydown, true);
         }
@@ -3924,7 +3934,7 @@ import {
         </div>
         <div class="account-panel-providers">${providerButtonsHtml('provider-btn provider-btn-sm')}</div>
         <p class="account-panel-terms">
-            ${t('Продолжая, вы соглашаетесь с')} <a href="/terms" target="_blank" rel="noopener noreferrer">${t('условиями использования')}</a> ${t('и')} <a href="/privacy" target="_blank" rel="noopener noreferrer">${t('политикой конфиденциальности')}</a>
+            ${t('Продолжая, вы соглашаетесь с')} <a href="https://cqnotes.pages.dev/terms" target="_blank" rel="noopener noreferrer">${t('условиями использования')}</a> ${t('и')} <a href="https://cqnotes.pages.dev/privacy" target="_blank" rel="noopener noreferrer">${t('политикой конфиденциальности')}</a>
         </p>
     `;
         if (options.back) {
@@ -3942,7 +3952,7 @@ import {
             closeAccountPanel();
             openSettings();
         });
-        card.querySelector('[data-provider]').focus();
+        card.querySelector('[data-provider]').focus({ preventScroll: true });
     }
     function renderAccountCard(card) {
         card.innerHTML = `
@@ -4777,6 +4787,8 @@ import {
     }
     function setupToolbarDock() {
         const bar = el.toolbar;
+        if (!bar || !el.toolbarGrip || !el.toolbarToggle)
+            return;
         const editor = bar.closest('.editor');
         const footer = editor.querySelector('.editor-footer');
         const root = document.documentElement;
@@ -5771,13 +5783,6 @@ import {
         const next = UI_STYLE_KEYS.has(style) ? style : 'updated';
         activeUIStyle = next;
         document.documentElement.dataset.uiStyle = next;
-        if (next !== 'minimal') {
-            el.sidebarHeader.insertBefore(el.settingsBtn, el.newNoteBtn);
-        }
-        else if (el.settingsBtn.parentElement !== el.footerRow) {
-            el.footerRow.appendChild(el.settingsBtn);
-        }
-        syncSettingsIcon();
         el.uiStyleOptions.forEach(option => {
             const selected = option.dataset.uiStyleChoice === next;
             option.classList.toggle('active', selected);
@@ -5788,11 +5793,6 @@ import {
                 localStorage.setItem(UI_STYLE_KEY, next);
             }
             catch (e) { }
-        }
-        if (el.sidebarFooter && el.sidebarShell && el.settingsPanel) {
-            const footerHeight = Math.ceil(el.sidebarFooter.getBoundingClientRect().height);
-            el.settingsPanel.style.bottom = `${footerHeight}px`;
-            el.settingsPanel.style.height = 'auto';
         }
     }
     function applyEditorStyle(style, persist = true) {
@@ -5816,11 +5816,7 @@ import {
         if (!el.sidebarShell || !el.sidebarFooter)
             return;
         const sync = () => {
-            if (!el.settingsPanel.classList.contains('open'))
-                return;
-            const footerHeight = Math.ceil(el.sidebarFooter.getBoundingClientRect().height);
-            el.settingsPanel.style.bottom = `${footerHeight}px`;
-            el.settingsPanel.style.height = 'auto';
+            el.sidebarShell.style.setProperty('--sidebar-footer-height', `${el.sidebarFooter.offsetHeight}px`);
         };
         sync();
         if (typeof ResizeObserver !== 'undefined') {
@@ -5831,34 +5827,21 @@ import {
             window.addEventListener('resize', sync, { passive: true });
         }
     }
-    function syncSettingsIcon() {
-        const opened = activeUIStyle === 'minimal' && el.settingsPanel.classList.contains('open');
-        const icon = opened ? 'close.svg' : 'settings.svg';
-        const img = el.settingsBtn.querySelector('img');
-        if (img.getAttribute('src') !== icon)
-            img.src = icon;
-    }
     function openSettings() {
         closeAccountPanel();
         closeFilterDropdown();
         closeSortDropdown();
-        if (el.sidebarFooter) {
-            const footerHeight = Math.ceil(el.sidebarFooter.getBoundingClientRect().height);
-            el.settingsPanel.style.bottom = `${footerHeight}px`;
-        }
-        el.settingsPanel.style.height = 'auto';
-        el.settingsPanel.style.transform = 'translateY(0)';
         el.settingsPanel.classList.add('open');
         el.body.classList.add('settings-open');
-        syncSettingsIcon();
-        syncAllSelectorThumbs();
+        el.settingsBtn.setAttribute('aria-expanded', 'true');
     }
     function closeSettings() {
+        if (!el.settingsPanel.classList.contains('open'))
+            return;
         hideTrashDaysConfirm();
         el.settingsPanel.classList.remove('open');
-        el.settingsPanel.style.transform = 'translateY(-100%)';
         el.body.classList.remove('settings-open');
-        syncSettingsIcon();
+        el.settingsBtn.setAttribute('aria-expanded', 'false');
     }
     function syncSelectorThumb(selector, activeOption) {
         if (!selector || !activeOption)
@@ -5867,18 +5850,14 @@ import {
         const index = options.indexOf(activeOption);
         if (index < 0)
             return;
-        const gap = 8;
-        const padding = 4;
-        const width = (selector.clientWidth - padding * 2 - gap * (options.length - 1)) / options.length;
-        selector.style.setProperty('--selector-width', width + 'px');
-        selector.style.setProperty('--selector-left', (padding + index * (width + gap)) + 'px');
+        selector.style.setProperty('--selector-count', String(options.length));
+        selector.style.setProperty('--selector-index', String(index));
     }
     function syncAllSelectorThumbs() {
         document.querySelectorAll('.theme-selector').forEach(selector => {
             syncSelectorThumb(selector, selector.querySelector('.theme-option.active'));
         });
     }
-    window.addEventListener('resize', syncAllSelectorThumbs);
     let themeTransitionTimer = null;
     function applyTheme(theme, transition = false) {
         const root = document.documentElement;
@@ -7835,7 +7814,7 @@ import {
         document.addEventListener(LANGUAGE_EVENT, applyLanguage);
         el.fontSize.addEventListener('input', e => applyFontSize(e.target.value));
         el.noteTitle.addEventListener('input', debouncedAutosave);
-        el.noteTitle.addEventListener('blur', () => { persistActiveNote(); renderNotesList(); });
+        el.noteTitle.addEventListener('blur', saveOnBlur);
         el.noteContent.addEventListener('input', normalizeUnderlines);
         el.noteContent.addEventListener('input', debouncedAutosave);
         el.noteContent.addEventListener('input', scheduleFindRefresh);
@@ -7851,7 +7830,7 @@ import {
                 showFormulaPopoverForElement(formula);
             }
         });
-        el.noteContent.addEventListener('blur', () => { persistActiveNote(); renderNotesList(); });
+        el.noteContent.addEventListener('blur', saveOnBlur);
         el.noteContent.addEventListener('keyup', updateFormatButtonsState);
         el.noteContent.addEventListener('mouseup', updateFormatButtonsState);
         el.formatButtons.forEach(btn => btn.addEventListener('click', () => applyFormat(btn.dataset.action)));
@@ -7896,12 +7875,17 @@ import {
             else
                 openSettings();
         });
-        el.closeSettingsBtn.addEventListener('click', closeSettings);
-        setupSettingsPanelBounds();
-        setupToolbarDock();
-        setupAutoLockSettings();
-        setupGoogleSans();
-        setupFind();
+        if (el.closeSettingsBtn)
+            el.closeSettingsBtn.addEventListener('click', closeSettings);
+        syncAllSelectorThumbs();
+        [setupSettingsPanelBounds, setupToolbarDock, setupAutoLockSettings, setupGoogleSans, setupFind].forEach(setup => {
+            try {
+                setup();
+            }
+            catch (error) {
+                console.error(error);
+            }
+        });
         passkeyPrfSupport().then(supported => {
             try {
                 if (localStorage.getItem(PASSKEY_PRF_KEY) === 'no')

@@ -41,8 +41,7 @@
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
     --sidebar-width: 320px;
     --font-size-base: 16px;
-    --mono: 'JetBrains Mono', 'Cascadia Code', 'Menlo', ui-monospace, monospace;
-
+    --mono: 'JetBrains Mono', 'Cascadia Code', 'Menlo', ui-monospace, monospace;
 }
 
 :root[data-theme="dark"] {

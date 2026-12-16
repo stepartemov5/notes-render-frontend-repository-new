@@ -36,7 +36,7 @@
         const styles = ["classic", "updated", "minimal"];
         document.documentElement.setAttribute("data-ui-style", styles.includes(savedStyle) ? savedStyle : "updated");
         const savedEditor = localStorage.getItem("startNotes.editorStyle");
-        const editors = ["classic", "sheet", "focus"];
+        const editors = ["classic", "focus"];
         document.documentElement.setAttribute("data-editor-style", editors.includes(savedEditor) ? savedEditor : "classic");
     } catch {
         document.documentElement.setAttribute("data-ui-style", "updated");
@@ -205,15 +205,15 @@
                     <p class="welcome-auth-text">Выберите способ входа. Новый аккаунт создастся автоматически.</p>
                     <div class="welcome-providers" id="welcomeActionArea"></div>
                     <p class="welcome-terms">
-                        Продолжая, вы соглашаетесь с <a href="/terms" target="_blank" rel="noopener noreferrer">условиями использования</a>
-                        и <a href="/privacy" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a>.
+                        Продолжая, вы соглашаетесь с <a href="https://cqnotes.pages.dev/terms" target="_blank" rel="noopener noreferrer">условиями использования</a>
+                        и <a href="https://cqnotes.pages.dev/privacy" target="_blank" rel="noopener noreferrer">политикой конфиденциальности</a>.
                     </p>
                 </div>
             </aside>
 
             <footer class="welcome-footer">
-                <a href="/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
-                <a href="/terms" target="_blank" rel="noopener noreferrer">Условия использования</a>
+                <a href="https://cqnotes.pages.dev/privacy" target="_blank" rel="noopener noreferrer">Политика конфиденциальности</a>
+                <a href="https://cqnotes.pages.dev/terms" target="_blank" rel="noopener noreferrer">Условия использования</a>
             </footer>
         </div>
     </div>
@@ -229,6 +229,9 @@
                         </span>
                         <span class="brand-name">notes</span>
                     </a>
+                    <button type="button" class="footer-settings-btn" id="settingsBtn">
+                        <img src="settings.svg">
+                    </button>
                     <button class="new-note" id="newNoteBtn">
                         <img src="plus.svg">
                         <span class="new-note-label-current">Добавить заметку</span>
@@ -251,6 +254,7 @@
             <div class="settings-panel" id="settingsPanel">
                     <div class="settings-header">
                         <h3>Настройки</h3>
+                        <button type="button" id="closeSettingsBtn"><img src="close.svg"></button>
                     </div>
                     <div class="settings-scroll">
                     <div class="settings-group">
@@ -370,7 +374,7 @@
                                             <span class="ui-preview-icon ui-preview-find"></span>
                                             <span>Найти заметку</span>
                                         </span>
-                                        <span class="ui-preview-compose"><span class="ui-preview-icon ui-preview-edit"></span></span>
+                                        <span class="ui-preview-compose"><span class="ui-preview-icon"></span></span>
                                     </span>
                                     <span class="ui-preview-note active">
                                         <span class="ui-preview-note-title">Запуск приложения</span>
@@ -395,15 +399,13 @@
                                         <img src="логотип заметки.svg" class="ui-preview-logo">
                                         <span class="ui-preview-brand">notes</span>
                                     </span>
-                                    <span class="ui-preview-card">
-                                        <span class="ui-preview-action">
-                                            <span class="ui-preview-badge"><span class="ui-preview-icon"></span></span>
-                                            <span>Добавить заметку</span>
-                                        </span>
-                                        <span class="ui-preview-search">
-                                            <span class="ui-preview-icon ui-preview-find"></span>
-                                            <span>Найти заметку</span>
-                                        </span>
+                                    <span class="ui-preview-action">
+                                        <span class="ui-preview-badge"><span class="ui-preview-icon"></span></span>
+                                        <span>Добавить заметку</span>
+                                    </span>
+                                    <span class="ui-preview-search">
+                                        <span class="ui-preview-icon ui-preview-find"></span>
+                                        <span>Найти заметку</span>
                                     </span>
                                     <span class="ui-preview-note active">
                                         <span class="ui-preview-note-title">Запуск приложения</span>
@@ -413,7 +415,7 @@
                                 <span class="ui-style-option-foot">
                                     <span class="ui-style-option-info">
                                         <span class="ui-style-option-name">Минималистичный</span>
-                                        <span class="ui-style-option-description">Одна карточка и полоска у открытой заметки</span>
+                                        <span class="ui-style-option-description">Мягкая кнопка и полоска у открытой заметки</span>
                                     </span>
                                     <span class="ui-style-selected"></span>
                                 </span>
@@ -453,42 +455,6 @@
                                     <span class="ui-style-option-info">
                                         <span class="ui-style-option-name">Классический</span>
                                         <span class="ui-style-option-description">Инструменты блоками под названием</span>
-                                    </span>
-                                    <span class="ui-style-selected"></span>
-                                </span>
-                            </button>
-                            <button type="button" class="ui-style-option" data-editor-style-choice="sheet" role="radio" aria-checked="false">
-                                <span class="ui-style-preview ed-preview ed-preview-sheet">
-                                    <span class="ed-preview-page">
-                                        <span class="ed-preview-tools">
-                                            <span class="ed-preview-group">
-                                                <span class="ed-preview-tool" style="--tool: url('bold.svg')"></span>
-                                                <span class="ed-preview-tool" style="--tool: url('italic.svg')"></span>
-                                                <span class="ed-preview-tool" style="--tool: url('strikethrough.svg')"></span>
-                                            </span>
-                                            <span class="ed-preview-group">
-                                                <span class="ed-preview-tool" style="--tool: url('h1.svg')"></span>
-                                                <span class="ed-preview-tool" style="--tool: url('h2.svg')"></span>
-                                            </span>
-                                            <span class="ed-preview-group">
-                                                <span class="ed-preview-tool" style="--tool: url('list-ul.svg')"></span>
-                                                <span class="ed-preview-tool" style="--tool: url('checklist.svg')"></span>
-                                            </span>
-                                            <span class="ed-preview-group">
-                                                <span class="ed-preview-tool" style="--tool: url('table.svg')"></span>
-                                                <span class="ed-preview-tool" style="--tool: url('formula.svg')"></span>
-                                            </span>
-                                        </span>
-                                        <span class="ed-preview-title">Запуск приложения</span>
-                                        <span class="ed-preview-item done"><span>сверить API и интеграции</span></span>
-                                        <span class="ed-preview-item done"><span>обновить документацию</span></span>
-                                        <span class="ed-preview-item"><span>подготовить релиз</span></span>
-                                    </span>
-                                </span>
-                                <span class="ui-style-option-foot">
-                                    <span class="ui-style-option-info">
-                                        <span class="ui-style-option-name">Лист</span>
-                                        <span class="ui-style-option-description">Страница с полями, инструменты сверху</span>
                                     </span>
                                     <span class="ui-style-selected"></span>
                                 </span>
@@ -563,8 +529,8 @@
                         </div>
                     </div>
                     <div class="settings-group settings-links">
-                        <a href="/privacy" target="_blank" rel="noopener noreferrer" class="settings-link">Политика конфиденциальности</a>
-                        <a href="/terms" target="_blank" rel="noopener noreferrer" class="settings-link">Условия использования</a>
+                        <a href="https://cqnotes.pages.dev/privacy" target="_blank" rel="noopener noreferrer" class="settings-link">Политика конфиденциальности</a>
+                        <a href="https://cqnotes.pages.dev/terms" target="_blank" rel="noopener noreferrer" class="settings-link">Условия использования</a>
                         <p class="settings-version">notes<span data-app-version></span> · сборка от <span data-app-build></span></p>
                     </div>
                     </div>
@@ -626,9 +592,6 @@
                         </div>
                         <span class="login-provider" hidden></span>
                     </button>
-                    <button type="button" class="footer-settings-btn" id="settingsBtn">
-                        <img src="settings.svg">
-                    </button>
                 </div>
             </div>
 
@@ -658,6 +621,7 @@
             </div>
         </div>
         <div class="toolbar">
+            <button type="button" class="toolbar-grip" id="toolbarGrip"><span></span></button>
             <div class="toolbar-group">
                 <button data-action="bold"><img src="bold.svg"></button>
                 <button data-action="italic"><img src="italic.svg"></button>
@@ -699,6 +663,7 @@
                 <button id="formulaBtn" type="button"><img src="formula.svg"></button>
                 <button id="googleSansBtn" class="google-sans-part" type="button"><img src="google.svg"></button>
             </div>
+            <button type="button" class="toolbar-toggle" id="toolbarToggle"><span></span></button>
         </div>
 
         <div class="find-bar" id="findBar" hidden>

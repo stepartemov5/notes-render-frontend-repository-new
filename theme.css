@@ -4577,8 +4577,6 @@ body.lang-out .editor > * {
     position: absolute;
     top: 4px;
     bottom: 4px;
-    left: var(--selector-left, 4px);
-    width: var(--selector-width, calc((100% - 16px) / 3));
     border-radius: calc(var(--radius-sm) - 2px);
     background: var(--panel);
     box-shadow: var(--shadow-sm);
@@ -4780,15 +4778,6 @@ body.lang-out .editor > * {
 .sidebar-top > .app-header .new-note span {
     overflow: hidden;
     white-space: nowrap;
-}
-
-body.settings-open .sidebar-footer {
-    position: relative;
-    z-index: 31;
-}
-
-body.settings-open .settings-panel {
-    transform: translateY(0);
 }
 
 
@@ -5142,41 +5131,13 @@ body.settings-open .settings-panel {
     border-radius: 6px;
 }
 
-.ed-preview-sheet {
-    padding: 9px 10px 0;
-}
-
-.ed-preview-page {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    padding: 0 18px;
-    border: 1px solid var(--border);
-    border-bottom: 0;
-    border-radius: 10px 10px 0 0;
-    background: var(--panel);
-    box-shadow: var(--shadow-sm);
-}
-
-.ed-preview-sheet .ed-preview-tools {
-    justify-content: center;
-    gap: 9px;
-    height: 23px;
-    margin: 0 -18px 13px;
-    border-bottom: 1px solid var(--border);
-}
-
-.ed-preview-sheet .ed-preview-title,
-.ed-preview-focus .ed-preview-title {
-    margin-bottom: 8px;
-}
-
 .ed-preview-focus {
     padding: 22px 44px 0;
     background: var(--panel);
 }
 
 .ed-preview-focus .ed-preview-title {
+    margin-bottom: 8px;
     font-size: 16px;
 }
 
@@ -5425,21 +5386,25 @@ html[data-ui-style="updated"] .sidebar-top > .search-menu {
     grid-column: 1 / -1;
 }
 
-html[data-ui-style="updated"] .footer-row {
-    grid-template-columns: minmax(0, 1fr);
-}
-
 html[data-ui-style="minimal"] .sidebar-top {
     gap: 0;
 }
 
 html[data-ui-style="minimal"] .sidebar-top > .app-header {
     flex-wrap: wrap;
-    gap: 14px;
+    gap: 12px;
 }
 
 html[data-ui-style="minimal"] .sidebar-top > .app-header > .brand-mark {
-    flex: 1 1 100%;
+    flex: 1 1 0;
+}
+
+html[data-ui-style="minimal"] .sidebar-top > .app-header > #settingsBtn {
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
+    border-color: transparent;
+    background: transparent;
 }
 
 html[data-ui-style="minimal"] .sidebar-top > .app-header > #newNoteBtn {
@@ -5573,26 +5538,98 @@ body #settingsBtn img {
     transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s var(--ease);
 }
 
-body.settings-open #settingsBtn img {
-    transition: none;
-}
-
-html[data-ui-style="classic"] .sidebar-top > .app-header > #settingsBtn,
-html[data-ui-style="updated"] .sidebar-top > .app-header > #settingsBtn {
+.sidebar-top > .app-header > #settingsBtn {
     border-radius: 11px;
 }
 
 @media (hover: hover) {
-    body:not(.settings-open) #settingsBtn:hover img {
+    body #settingsBtn:hover img {
         transform: rotate(180deg);
     }
 
-    html[data-ui-style="classic"] .sidebar-top > .app-header > #settingsBtn:hover,
-    html[data-ui-style="updated"] .sidebar-top > .app-header > #settingsBtn:hover,
+    html[data-ui-style] .sidebar-top > .app-header > #settingsBtn:hover,
     .settings-header > #closeSettingsBtn:hover {
         border-color: transparent;
         background: var(--accent-subtle);
     }
+}
+
+.settings-panel {
+    top: 0;
+    bottom: var(--sidebar-footer-height, 73px);
+    contain: layout paint style;
+    will-change: transform;
+    transition: transform 0.26s cubic-bezier(0.22, 0.8, 0.28, 1);
+}
+
+.ui-style-group {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 620px;
+}
+
+.sidebar-shell > .sidebar-footer {
+    position: relative;
+    z-index: 31;
+    background: var(--panel);
+}
+
+.sidebar-footer .footer-row {
+    display: block;
+}
+
+.sidebar-footer .account-panel-settings-list + .account-panel-providers {
+    margin-top: 8px;
+}
+
+.sidebar-footer .footer-row .login-btn {
+    width: 100%;
+}
+
+.sidebar-footer .account-panel {
+    position: absolute;
+    right: 12px;
+    bottom: calc(100% + 8px);
+    left: 12px;
+    display: block;
+    max-height: calc(100vh - 110px);
+    margin: 0;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--panel);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transform-origin: 50% 100%;
+    transition: opacity 0.16s var(--ease), transform 0.22s var(--ease-out);
+    scrollbar-width: none;
+    contain: layout style;
+    will-change: transform, opacity;
+}
+
+.sidebar-footer .account-panel.open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+}
+
+.sidebar-footer .account-panel-inner {
+    overflow: visible;
+}
+
+.sidebar-footer .account-panel .account-panel-card {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    opacity: 1;
+    transform: none;
+    transition: none;
+}
+
+.theme-selector::before {
+    left: calc(4px + var(--selector-index, 0) * ((100% - 8px - (var(--selector-count, 3) - 1) * 8px) / var(--selector-count, 3) + 8px));
+    width: calc((100% - 8px - (var(--selector-count, 3) - 1) * 8px) / var(--selector-count, 3));
 }
 
 .settings-header {
@@ -5604,16 +5641,6 @@ html[data-ui-style="updated"] .sidebar-top > .app-header > #settingsBtn {
     width: 34px;
     height: 34px;
     border-radius: 11px;
-}
-
-html[data-ui-style="updated"] .settings-header > #closeSettingsBtn {
-    width: 36px;
-    height: 36px;
-    margin-right: 3px;
-}
-
-html[data-ui-style="minimal"] .settings-header > #closeSettingsBtn {
-    display: none;
 }
 
 @media (max-width: 760px) {
@@ -5641,22 +5668,23 @@ html[data-ui-style="minimal"] .settings-header > #closeSettingsBtn {
         font-size: 25px;
     }
 
-    html[data-ui-style="updated"] .sidebar-top > .app-header > #settingsBtn {
+    html[data-ui-style="updated"] .sidebar-top > .app-header > #settingsBtn,
+    html[data-ui-style="minimal"] .sidebar-top > .app-header > #settingsBtn {
+        flex-basis: 46px;
         width: 46px;
         height: 46px;
         border-radius: 13px;
     }
 
-    html[data-ui-style="updated"] .sidebar-top > .app-header > #settingsBtn img {
+    html[data-ui-style="updated"] .sidebar-top > .app-header > #settingsBtn img,
+    html[data-ui-style="minimal"] .sidebar-top > .app-header > #settingsBtn img {
         width: 25px;
         height: 25px;
     }
 
-    .settings-header > #closeSettingsBtn,
-    html[data-ui-style="updated"] .settings-header > #closeSettingsBtn {
+    .settings-header > #closeSettingsBtn {
         width: 44px;
         height: 44px;
-        margin-right: 0;
         border-radius: 13px;
     }
 
@@ -5692,7 +5720,7 @@ html[data-ui-style="minimal"] .settings-header > #closeSettingsBtn {
     }
 
     html[data-ui-style="minimal"] .sidebar-top > .app-header {
-        gap: 18px;
+        gap: 14px;
     }
 
     html[data-ui-style="minimal"] .sidebar-top > .app-header > #newNoteBtn {
@@ -5729,92 +5757,41 @@ html[data-ui-style="minimal"] .settings-header > #closeSettingsBtn {
     }
 }
 
-html[data-editor-style="sheet"] .editor,
 html[data-editor-style="focus"] .editor {
     --editor-gutter: max(40px, calc((100% - 740px) / 2));
 }
 
-html[data-editor-style="sheet"] .editor .toolbar-group,
 html[data-editor-style="focus"] .editor .toolbar-group {
     padding: 0;
     border: 0;
     background: none;
 }
 
-html[data-editor-style="sheet"] .editor .toolbar-group button,
 html[data-editor-style="focus"] .editor .toolbar-group button {
     border-radius: 9px;
 }
 
-html[data-editor-style="sheet"] .editor .toolbar-group button.active,
 html[data-editor-style="focus"] .editor .toolbar-group button.active {
     background: var(--accent-subtle);
     box-shadow: none;
 }
 
-html[data-editor-style="sheet"] .editor .toolbar-divider,
 html[data-editor-style="focus"] .editor .toolbar-divider {
     height: 16px;
 }
 
 @media (hover: hover) {
-    html[data-editor-style="sheet"] .editor .toolbar-group button:not(.active):hover,
     html[data-editor-style="focus"] .editor .toolbar-group button:not(.active):hover {
         background: color-mix(in srgb, var(--text) 7%, transparent);
     }
 }
 
-html[data-editor-style="sheet"] .find-bar,
 html[data-editor-style="focus"] .find-bar {
     margin: 14px var(--editor-gutter) 0;
 }
 
-html[data-editor-style="sheet"] .trash-banner,
 html[data-editor-style="focus"] .trash-banner {
     margin: 20px var(--editor-gutter) 0;
-}
-
-html[data-editor-style="sheet"] .editor {
-    --editor-gutter: max(44px, calc((100% - 1040px) / 2));
-    isolation: isolate;
-    padding: 12px;
-}
-
-html[data-editor-style="sheet"] .editor::before {
-    position: absolute;
-    inset: 12px;
-    z-index: -1;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    background: var(--panel);
-    box-shadow: var(--shadow-md);
-    content: "";
-}
-
-html[data-editor-style="sheet"] .editor .toolbar {
-    order: -1;
-    justify-content: center;
-    gap: 10px;
-    margin: 0 1px;
-    padding: 11px 20px 10px;
-    border-bottom: 1px solid var(--border);
-}
-
-html[data-editor-style="sheet"] .editor-header {
-    padding: 26px var(--editor-gutter) 0;
-}
-
-html[data-editor-style="sheet"] .note-title {
-    font-size: calc(var(--font-size-base) * 2.1);
-}
-
-html[data-editor-style="sheet"] .editor .note-content {
-    padding: 14px var(--editor-gutter) 32px;
-}
-
-html[data-editor-style="sheet"] .editor-footer {
-    margin: 0 1px;
-    padding: 12px 22px 14px;
 }
 
 html[data-editor-style="focus"] .editor {
@@ -5872,20 +5849,10 @@ html[data-editor-style="focus"] .editor-footer {
 }
 
 @media (max-width: 1180px) {
-    html[data-editor-style="sheet"] .editor,
     html[data-editor-style="focus"] .editor {
         --editor-gutter: 28px;
     }
 
-    html[data-editor-style="sheet"] .editor {
-        padding: 8px;
-    }
-
-    html[data-editor-style="sheet"] .editor::before {
-        inset: 8px;
-    }
-
-    html[data-editor-style="sheet"] .editor .toolbar,
     html[data-editor-style="focus"] .editor .toolbar {
         flex-wrap: nowrap;
         justify-content: safe center;
@@ -5894,28 +5861,17 @@ html[data-editor-style="focus"] .editor-footer {
         scrollbar-width: none;
     }
 
-    html[data-editor-style="sheet"] .editor .toolbar {
-        padding-right: 12px;
-        padding-left: 12px;
-    }
-
     html[data-editor-style="focus"] .editor .toolbar {
         padding: 6px 8px;
     }
 
-    html[data-editor-style="sheet"] .editor .toolbar-group,
     html[data-editor-style="focus"] .editor .toolbar-group {
         flex-shrink: 0;
         gap: 0;
     }
 
-    html[data-editor-style="sheet"] .editor .toolbar-group button,
     html[data-editor-style="focus"] .editor .toolbar-group button {
         width: 25px;
-    }
-
-    html[data-editor-style="sheet"] .note-title {
-        font-size: calc(var(--font-size-base) * 1.75);
     }
 
     html[data-editor-style="focus"] .note-title {
@@ -5924,34 +5880,14 @@ html[data-editor-style="focus"] .editor-footer {
 }
 
 @media (max-width: 760px) {
-    html[data-editor-style="sheet"] .editor,
     html[data-editor-style="focus"] .editor {
         --editor-gutter: 18px;
     }
 
-    html[data-editor-style="sheet"] .editor {
-        padding: 0;
-    }
-
-    html[data-editor-style="sheet"] .editor::before {
-        inset: 0;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
-    }
-
-    html[data-editor-style="sheet"] .editor .toolbar,
     html[data-editor-style="focus"] .editor .toolbar {
         order: 0;
         justify-content: flex-start;
         gap: 8px;
-    }
-
-    html[data-editor-style="sheet"] .editor .toolbar {
-        margin: 12px 0 0;
-        padding: 8px 14px;
-        border-top: 1px solid var(--border);
-        background: var(--background);
     }
 
     html[data-editor-style="focus"] .editor .toolbar {
@@ -5963,17 +5899,14 @@ html[data-editor-style="focus"] .editor-footer {
         box-shadow: var(--shadow-sm);
     }
 
-    html[data-editor-style="sheet"] .editor .toolbar-group,
     html[data-editor-style="focus"] .editor .toolbar-group {
         gap: 2px;
     }
 
-    html[data-editor-style="sheet"] .editor .toolbar-group button,
     html[data-editor-style="focus"] .editor .toolbar-group button {
         width: 30px;
     }
 
-    html[data-editor-style="sheet"] .editor-header,
     html[data-editor-style="focus"] .editor-header {
         padding: 16px 14px 0 18px;
     }
@@ -5983,17 +5916,14 @@ html[data-editor-style="focus"] .editor-footer {
         opacity: 1;
     }
 
-    html[data-editor-style="sheet"] .note-title,
     html[data-editor-style="focus"] .note-title {
         font-size: calc(var(--font-size-base) * 1.45);
     }
 
-    html[data-editor-style="sheet"] .editor .note-content,
     html[data-editor-style="focus"] .editor .note-content {
         padding-top: 14px;
     }
 
-    html[data-editor-style="sheet"] .editor-footer,
     html[data-editor-style="focus"] .editor-footer {
         margin: 0;
         padding: 10px 18px 14px;
@@ -6001,7 +5931,6 @@ html[data-editor-style="focus"] .editor-footer {
 }
 
 @media (max-width: 480px) {
-    html[data-editor-style="sheet"] .note-title,
     html[data-editor-style="focus"] .note-title {
         font-size: calc(var(--font-size-base) * 1.3);
     }
@@ -6011,6 +5940,8 @@ html[data-editor-style="focus"] .editor-footer {
     html[data-ui-style="minimal"] .sidebar-top > .search-wrap::before,
     #settingsBtn,
     #closeSettingsBtn,
+    .settings-panel,
+    .sidebar-footer .account-panel,
     body #settingsBtn img {
         transition: none;
     }
