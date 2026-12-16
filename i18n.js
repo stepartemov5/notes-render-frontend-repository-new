@@ -322,7 +322,7 @@ const EN = {
     "Новая заметка": "New note",
     "Крупная кнопка и настройки в шапке": "Large button and settings in the header",
     "Поиск и новая заметка в одной строке": "Search and new note in one row",
-    "Одна карточка и полоска у открытой заметки": "One card and a stripe by the open note",
+    "Мягкая кнопка и полоска у открытой заметки": "Soft button and a stripe by the open note",
     "Инструменты блоками под названием": "Grouped tools below the title",
     "Страница с полями, инструменты сверху": "A page with margins, tools on top",
     "Текст по центру и плавающая панель": "Centered text and a floating toolbar",
