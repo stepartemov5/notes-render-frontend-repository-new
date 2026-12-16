@@ -4778,18 +4778,65 @@ body.lang-out .editor > * {
 
 
 .sidebar-top > .app-header .new-note {
+    display: flex;
     flex: 0 0 34px;
+    justify-content: flex-start;
     width: 34px;
     min-width: 34px;
     height: 34px;
-    padding: 0;
+    padding: 0 9px;
     gap: 0;
     border-radius: 10px;
+    transition: flex-basis 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.25s cubic-bezier(0.22, 1, 0.36, 1), padding 0.25s cubic-bezier(0.22, 1, 0.36, 1), gap 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sidebar-top > .app-header .new-note img {
+    flex: 0 0 16px;
     width: 16px;
     height: 16px;
+}
+
+.sidebar-top > .app-header .new-note span {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    transition: max-width 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease 0.04s;
+}
+
+@media (hover: hover) {
+    .sidebar-top > .app-header .new-note:hover {
+        flex-basis: 158px;
+        width: 158px;
+        padding: 0 12px;
+        gap: 8px;
+    }
+
+    .sidebar-top > .app-header .new-note:hover span {
+        max-width: 120px;
+        opacity: 1;
+    }
+}
+
+.sidebar-top > .app-header .new-note:focus-visible {
+    flex-basis: 158px;
+    width: 158px;
+    padding: 0 12px;
+    gap: 8px;
+}
+
+.sidebar-top > .app-header .new-note:focus-visible span {
+    max-width: 120px;
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sidebar-top > .app-header .new-note,
+    .sidebar-top > .app-header .new-note span {
+        transition: none;
+    }
 }
 
 body.settings-open .sidebar-footer {
