@@ -472,7 +472,7 @@ const EN = {
     "быстрый вход": "quick sign-in",
     "Войти в notes": "Sign in to notes",
     "Выберите способ входа. Новый аккаунт создастся автоматически.": "Choose a sign-in method. New accounts are created automatically.",
-    "Запуск продукта": "Product launch",
+    "Запуск приложения": "App launch",
     "Интеграция API": "API integration",
     "Идеи для продукта": "Product ideas",
     "сверить API и интеграции": "Review API integrations",
