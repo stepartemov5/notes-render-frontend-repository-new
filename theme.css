@@ -4796,3 +4796,7 @@ body.settings-open .sidebar-footer {
     position: relative;
     z-index: 31;
 }
+
+body.settings-open .settings-panel {
+    transform: translateY(0);
+}
