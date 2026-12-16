@@ -421,6 +421,8 @@ const EN = {
     "Аккаунт": "Account",
     "Значок способа входа рядом с именем": "Sign-in provider icon next to your name",
     "Сортировка": "Sort",
+    "Поиск по заметкам": "Search notes",
+    "Сортировка заметок": "Sort notes",
     "сортировка": "sort by",
     "фильтр поиска": "search in",
     "порядок": "order",
