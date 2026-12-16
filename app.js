@@ -5368,6 +5368,25 @@ import {
         el.settingsPanel.classList.remove('open');
         el.body.classList.remove('settings-open');
     }
+    function syncSelectorThumb(selector, activeOption) {
+        if (!selector || !activeOption)
+            return;
+        const options = Array.from(selector.querySelectorAll('.theme-option'));
+        const index = options.indexOf(activeOption);
+        if (index < 0)
+            return;
+        const gap = 8;
+        const padding = 4;
+        const width = (selector.clientWidth - padding * 2 - gap * (options.length - 1)) / options.length;
+        selector.style.setProperty('--selector-width', width + 'px');
+        selector.style.setProperty('--selector-left', (padding + index * (width + gap)) + 'px');
+    }
+    function syncAllSelectorThumbs() {
+        document.querySelectorAll('.theme-selector').forEach(selector => {
+            syncSelectorThumb(selector, selector.querySelector('.theme-option.active'));
+        });
+    }
+    window.addEventListener('resize', syncAllSelectorThumbs);
     function applyTheme(theme, transition = false) {
         const update = () => {
             const actualTheme = theme === "system"
@@ -5377,6 +5396,8 @@ import {
                 : theme;
             document.documentElement.setAttribute("data-theme", actualTheme);
             el.themeOptions.forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme));
+            const themeSelector = document.querySelector('.theme-selector:not(.lang-selector):not(.trash-days-selector)');
+            syncSelectorThumb(themeSelector, themeSelector?.querySelector('.theme-option.active'));
             try {
                 localStorage.setItem(THEME_KEY, theme);
             }
@@ -6617,6 +6638,8 @@ import {
             btn.classList.toggle('active', days === selected);
             btn.textContent = `${days} ${pluralDays(days)}`;
         });
+        const selector = document.querySelector('.trash-days-selector');
+        syncSelectorThumb(selector, selector?.querySelector('.theme-option.active'));
     }
     function trashTouchStored(note) {
         if (note.secret && (note.locked || !vaultKey)) {
@@ -6823,6 +6846,8 @@ import {
         document.querySelectorAll('.lang-option').forEach(btn => {
             btn.classList.toggle('active', btn.dataset.lang === lang);
         });
+        const languageSelector = document.querySelector('.lang-selector');
+        syncSelectorThumb(languageSelector, languageSelector?.querySelector('.theme-option.active'));
         const welcomeLabel = document.querySelector('#welcomeLang .welcome-lang-label-text');
         if (welcomeLabel)
             welcomeLabel.textContent = lang === 'ru' ? 'Switch to English' : 'Переключиться на русский';
