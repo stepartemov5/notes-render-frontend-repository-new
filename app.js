@@ -5406,11 +5406,6 @@ import {
             !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
             root.getAttribute('data-theme') !== actualTheme;
         clearTimeout(themeTransitionTimer);
-        if (shouldTransition) {
-            root.classList.add('theme-transition');
-        } else {
-            root.classList.remove('theme-transition');
-        }
         const update = () => {
             root.setAttribute("data-theme", actualTheme);
             el.themeOptions.forEach(btn => btn.classList.toggle("active", btn.dataset.theme === theme));
@@ -5427,10 +5422,22 @@ import {
             }
             updateWelcomeThemeIcon();
         };
-        update();
-        if (shouldTransition) {
-            themeTransitionTimer = setTimeout(() => root.classList.remove('theme-transition'), 190);
+        if (!shouldTransition) {
+            root.classList.remove('theme-transition');
+            update();
+            return;
         }
+        if (typeof document.startViewTransition === 'function') {
+            root.classList.remove('theme-transition');
+            try {
+                document.startViewTransition(update);
+                return;
+            }
+            catch (e) { }
+        }
+        root.classList.add('theme-transition');
+        update();
+        themeTransitionTimer = setTimeout(() => root.classList.remove('theme-transition'), 190);
     }
     function loadTheme() {
         applyTheme(themeSetting());
