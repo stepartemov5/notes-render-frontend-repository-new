@@ -4680,7 +4680,7 @@ body.lang-out .editor > * {
 
 @media (hover: hover) {
     .sidebar-top > .app-header .settings-btn:hover img {
-        transform: rotate(130deg);
+        transform: rotate(180deg);
     }
 }
 
