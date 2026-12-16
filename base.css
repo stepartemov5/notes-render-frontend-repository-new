@@ -92,7 +92,6 @@ body {
     color: var(--text);
     font-family: 'PT Root UI', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Open Sans', sans-serif;
     -webkit-font-smoothing: antialiased;
-    transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
 }
 
 button {
@@ -376,5 +375,11 @@ img {
     .checklist-item[data-checked="true"]::before,
     .checklist-item[data-checked="true"]::after {
         animation: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root {
+        transition: none;
     }
 }
