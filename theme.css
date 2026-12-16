@@ -638,17 +638,21 @@ body.editor-fullscreen .sidebar {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 30px;
-    height: 30px;
-    border-radius: var(--radius-sm);
-    transition: background-color 0.15s var(--ease);
-}@media (hover: hover) {#closeSettingsBtn:hover{
-    background: var(--accent-subtle);
-}}
- 
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
 #closeSettingsBtn img {
-    width: 14px;
-    height: 14px;
+    width: 17px;
+    height: 17px;
+    filter: var(--icon-filter, none);
+    opacity: 1;
+    transform: none;
+    transition: none;
 }
  
 .settings-group {
@@ -4676,7 +4680,7 @@ body.lang-out .editor > * {
 
 @media (hover: hover) {
     .sidebar-top > .app-header .settings-btn:hover img {
-        transform: rotate(90deg);
+        transform: rotate(130deg);
     }
 }
 
