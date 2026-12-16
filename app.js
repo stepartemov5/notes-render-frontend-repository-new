@@ -5389,6 +5389,8 @@ import {
         const sync = () => {
             const footerHeight = Math.ceil(el.sidebarFooter.getBoundingClientRect().height);
             el.sidebarShell.style.setProperty('--sidebar-footer-height', `${footerHeight}px`);
+            el.settingsPanel.style.bottom = `${footerHeight}px`;
+            el.settingsPanel.style.height = 'auto';
         };
         sync();
         if (typeof ResizeObserver !== 'undefined') {
@@ -5403,6 +5405,12 @@ import {
         closeAccountPanel();
         closeFilterDropdown();
         closeSortDropdown();
+        if (el.sidebarFooter) {
+            const footerHeight = Math.ceil(el.sidebarFooter.getBoundingClientRect().height);
+            el.settingsPanel.style.bottom = `${footerHeight}px`;
+        }
+        el.settingsPanel.style.height = 'auto';
+        el.settingsPanel.style.transform = 'translateY(0)';
         el.settingsPanel.classList.add('open');
         el.body.classList.add('settings-open');
         el.settingsBtn.querySelector('img').src = 'close.svg';
@@ -5411,6 +5419,7 @@ import {
     function closeSettings() {
         hideTrashDaysConfirm();
         el.settingsPanel.classList.remove('open');
+        el.settingsPanel.style.transform = 'translateY(-100%)';
         el.body.classList.remove('settings-open');
         el.settingsBtn.querySelector('img').src = 'settings.svg';
     }
