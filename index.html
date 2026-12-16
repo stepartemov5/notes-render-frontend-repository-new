@@ -38,8 +38,6 @@
         const savedEditor = localStorage.getItem("startNotes.editorStyle");
         const editors = ["classic", "focus"];
         document.documentElement.setAttribute("data-editor-style", editors.includes(savedEditor) ? savedEditor : "classic");
-        document.documentElement.setAttribute("data-toolbar-dock", "bottom");
-        document.documentElement.setAttribute("data-toolbar-small", "false");
         localStorage.removeItem("startNotes.toolbar");
     } catch {
         document.documentElement.setAttribute("data-ui-style", "updated");
