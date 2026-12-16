@@ -208,9 +208,9 @@ body.editor-fullscreen .sidebar {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-sm);
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
     flex-shrink: 0;
     transition: background-color 0.15s var(--ease);
 }@media (hover: hover) {.settings-btn:hover{
@@ -218,11 +218,12 @@ body.editor-fullscreen .sidebar {
 }}
  
 .settings-btn img {
-    width: 18px;
-    height: 18px;
-    transition: transform 0.3s var(--ease);
+    width: 16px;
+    height: 16px;
+    opacity: 0.58;
+    transition: opacity 0.15s var(--ease), filter 0.15s var(--ease);
 }@media (hover: hover) {.settings-btn:hover img{
-    transform: rotate(75deg);
+    opacity: 0.9;
 }}
 
 .new-note {
@@ -4540,11 +4541,11 @@ body.lang-out .editor > * {
     display: flex;
     align-items: center;
     justify-content: center;
-    flex: 0 0 32px;
-    width: 32px;
-    height: 32px;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
     padding: 0;
-    border-radius: var(--radius-sm);
+    border-radius: 8px;
 }
 
 .sidebar-top > .app-header .brand-badge .santa-hat {
