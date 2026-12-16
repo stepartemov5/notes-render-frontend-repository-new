@@ -489,5 +489,12 @@ const EN = {
     "Заметка шифруется в браузере до отправки на сервер. Посмотрите, какие данные получает сервер.": "Notes are encrypted in your browser before they reach the server. See what the server receives.",
     "Введите текст": "Enter some text",
     "AES-256 шифрует данные в браузере. Ключ хранилища защищён паролем.": "AES-256 encrypts data in your browser. Your vault key is password-protected.",
+    "Запишите": "Write it down",
+    "сейчас": "now",
+    ". Вернитесь потом.": ". Come back to it later.",
+    "Русский": "Russian",
+    "7 дней": "7 days",
+    "15 дней": "15 days",
+    "30 дней": "30 days",
 
 };
