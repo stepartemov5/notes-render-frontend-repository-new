@@ -96,6 +96,8 @@ import {
         settingsPanel: $('#settingsPanel'),
         sidebarShell: $('.sidebar-shell'),
         sidebarFooter: $('.sidebar-footer'),
+        sidebarHeader: $('.sidebar-top > .app-header'),
+        footerRow: $('.footer-row'),
         uiStyleOptions: $$('[data-ui-style-choice]'),
         editorStyleOptions: $$('[data-editor-style-choice]'),
         loginBtn: $('#loginBtn'),
@@ -3876,8 +3878,12 @@ import {
         el.loginBtn.setAttribute('aria-expanded', 'false');
         document.removeEventListener('mousedown', handleAccountPanelOutsideClick);
         document.removeEventListener('keydown', handleAccountPanelKeydown, true);
-        panel.classList.remove('open');
-        setTimeout(() => panel.remove(), 240);
+        panel.style.pointerEvents = 'none';
+        const shift = footerMotion ? new DOMMatrixReadOnly(getComputedStyle(panel.firstElementChild).transform).m42 : 0;
+        if (footerMotion)
+            footerMotion.finish();
+        const height = footerPanelHeight(panel);
+        moveFooter(panel, shift, height, height, () => panel.remove());
     }
     function toggleAccountPanel() {
         if (accountPanel) {
@@ -3892,15 +3898,14 @@ import {
             updateFullscreenIcon();
         }
         let panel = accountPanel && accountPanel.el;
+        const opening = !panel;
         if (!panel) {
+            if (footerMotion)
+                footerMotion.finish();
             panel = document.createElement('div');
-            panel.className = 'account-panel';
+            panel.className = 'account-panel open';
             panel.innerHTML = '<div class="account-panel-inner"><div class="account-panel-card"></div></div>';
             el.loginBtn.before(panel);
-            requestAnimationFrame(() => {
-                if (accountPanel && accountPanel.el === panel)
-                    panel.classList.add('open');
-            });
             document.addEventListener('mousedown', handleAccountPanelOutsideClick);
             document.addEventListener('keydown', handleAccountPanelKeydown, true);
         }
@@ -3921,6 +3926,10 @@ import {
             renderLogoutCard(card);
         else
             renderAccountCard(card);
+        if (opening) {
+            const height = footerPanelHeight(panel);
+            moveFooter(panel, height, 0, height);
+        }
     }
     function renderLoginCard(card, options) {
         card.innerHTML = `
@@ -5788,6 +5797,10 @@ import {
             option.classList.toggle('active', selected);
             option.setAttribute('aria-checked', String(selected));
         });
+        if (next === 'minimal')
+            el.footerRow.appendChild(el.settingsBtn);
+        else
+            el.sidebarHeader.insertBefore(el.settingsBtn, el.newNoteBtn);
         if (persist) {
             try {
                 localStorage.setItem(UI_STYLE_KEY, next);
@@ -5812,11 +5825,48 @@ import {
             catch (e) { }
         }
     }
+    let footerMotion = null;
+    function syncFooterHeight(height = el.sidebarFooter.offsetHeight) {
+        el.sidebarShell.style.setProperty('--sidebar-footer-height', `${height}px`);
+    }
+    function moveFooter(panel, from, to, height, after) {
+        const footer = el.sidebarFooter;
+        const inner = panel.firstElementChild;
+        const options = { duration: 240, easing: 'cubic-bezier(0.22, 0.8, 0.28, 1)', fill: 'both' };
+        const frames = [{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }];
+        const motions = [
+            footer.animate(frames, { ...options, pseudoElement: '::before' }),
+            inner.animate(frames, options)
+        ];
+        const motion = {
+            finish() {
+                if (footerMotion !== motion)
+                    return;
+                footerMotion = null;
+                motions.forEach(item => item.cancel());
+                footer.style.marginTop = '';
+                if (after)
+                    after();
+                syncFooterHeight();
+            }
+        };
+        footerMotion = motion;
+        footer.style.marginTop = `${-height}px`;
+        syncFooterHeight(footer.offsetHeight - height);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            motion.finish();
+        else
+            motions[1].onfinish = motion.finish;
+    }
+    function footerPanelHeight(panel) {
+        return panel.offsetHeight + (parseFloat(getComputedStyle(el.footerRow).rowGap) || 0);
+    }
     function setupSettingsPanelBounds() {
         if (!el.sidebarShell || !el.sidebarFooter)
             return;
         const sync = () => {
-            el.sidebarShell.style.setProperty('--sidebar-footer-height', `${el.sidebarFooter.offsetHeight}px`);
+            if (!footerMotion)
+                syncFooterHeight();
         };
         sync();
         if (typeof ResizeObserver !== 'undefined') {
