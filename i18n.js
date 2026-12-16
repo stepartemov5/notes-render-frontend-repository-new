@@ -319,6 +319,7 @@ const EN = {
     "Автоблокировка хранилища": "Vault auto-lock",
     "Шрифт Google": "Google font",
     "Кнопка Google Sans в панели": "Google Sans button in the toolbar",
+    "Добавить заметку": "Add note",
     "Сколько хранить удалённые заметки": "How long deleted notes are kept",
     "Заметка в корзине": "This note is in the trash",
     "Удалится через {days} {unit} · {date}": "Deleted in {days} {unit} · {date}",
