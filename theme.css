@@ -4970,8 +4970,8 @@ body.lang-out .editor > * {
 }
 
 .ui-preview-classic .ui-preview-action {
-    background: #fbd438;
-    color: #1d2024;
+    background: var(--accent);
+    color: var(--accent-text);
 }
 
 .ui-preview-updated .ui-preview-search {
@@ -5265,13 +5265,13 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn {
     padding: 0 16px;
     gap: 10px;
     border-radius: 14px;
-    color: #1d2024;
+    color: var(--accent-text);
     transition: filter 0.16s var(--ease);
 }
 
 html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::before {
     border-radius: 14px;
-    background: #fbd438;
+    background: var(--accent);
 }
 
 html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn img {
@@ -6352,24 +6352,24 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn {
         top: 81px;
-        height: 89px;
-        flex-basis: 89px;
-        border-radius: 24px;
-        gap: 16px;
-        padding: 0 20px;
+        height: 48px;
+        flex-basis: 48px;
+        border-radius: 16px;
+        gap: 10px;
+        padding: 0 16px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::before {
-        border-radius: 24px;
+        border-radius: 16px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn img {
-        width: 28px;
-        height: 28px;
+        width: 20px;
+        height: 20px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note-label-classic {
-        font-size: 30px;
+        font-size: 16px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .search-wrap {
@@ -6410,17 +6410,17 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn {
         top: 62px;
-        height: 64px;
-        flex-basis: 64px;
-        border-radius: 18px;
+        height: 48px;
+        flex-basis: 48px;
+        border-radius: 16px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::before {
-        border-radius: 18px;
+        border-radius: 16px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note-label-classic {
-        font-size: 22px;
+        font-size: 16px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .search-wrap {
