@@ -147,11 +147,9 @@ img {
     border-radius: 5px;
     background: var(--panel);
     transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
-}
-
-.checklist-item:hover::before {
+}@media (hover: hover) {.checklist-item:hover::before{
     border-color: var(--accent);
-}
+}}
 
 .checklist-item[data-checked="true"]::before {
     background: var(--accent);
@@ -219,12 +217,10 @@ img {
     font-weight: 600;
     color: var(--text);
     transition: background-color 0.15s var(--ease);
-}
-
-.tag-suggestion:hover {
+}@media (hover: hover) {.tag-suggestion:hover{
     background: var(--accent-subtle);
     color: var(--accent);
-}
+}}
 
 .note-card-tags {
     display: flex;
@@ -277,11 +273,9 @@ img {
 
 .notes-list.select-mode .note-card-main {
     margin-left: 28px;
-}
-
-.note-card-checkbox:hover {
+}@media (hover: hover) {.note-card-checkbox:hover{
     border-color: var(--accent);
-}
+}}
 
 .note-card-checkbox.checked {
     background: var(--accent);
@@ -350,26 +344,20 @@ img {
     height: 30px;
     border-radius: 8px;
     transition: background-color 0.15s var(--ease);
-}
-
-.selection-bar-btn:hover {
+}@media (hover: hover) {.selection-bar-btn:hover{
     background: var(--accent-subtle);
-}
+}}
 
 .selection-bar-btn img {
     width: 15px;
     height: 15px;
     filter: var(--icon-filter, none);
     opacity: 0.85;
-}
-
-.selection-bar-btn.danger:hover {
+}@media (hover: hover) {.selection-bar-btn.danger:hover{
     background: rgba(226, 80, 74, 0.12);
-}
-
-.selection-bar-btn.danger:hover img {
+}}@media (hover: hover) {.selection-bar-btn.danger:hover img{
     filter: invert(36%) sepia(74%) saturate(2476%) hue-rotate(335deg) brightness(95%) contrast(92%);
-}
+}}
 
 .note-card {
     touch-action: manipulation;
