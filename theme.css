@@ -786,9 +786,7 @@ body.editor-fullscreen .sidebar {
     line-height: 1.5;
     color: var(--text);
     transition: font-size 0.15s var(--ease);
-}@media (hover: hover) {a:hover{
-    border-bottom-style: solid;
-}}
+}
 
 .editor-header {
     display: flex;
@@ -4609,46 +4607,55 @@ body.lang-out .editor > * {
 }
 
 
-@media (max-width: 480px) {
-    .sidebar-top {
-        gap: 10px;
-    }
+ .sidebar-top {
+    gap: 10px;
+}
 
-    .new-note {
-        height: 38px;
-        border-radius: 12px;
-        font-size: 13px;
-        font-weight: 600;
-    }
+.new-note {
+    height: 38px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
 
-    .new-note::before {
-        border-radius: 12px;
-    }
+.new-note::before {
+    border-radius: 12px;
+}
 
-    .search-wrap {
-        height: 40px;
-        gap: 6px;
-        padding: 0 8px;
-        border-radius: 12px;
-    }
+.search-wrap {
+    height: 40px;
+    gap: 6px;
+    padding: 0 8px;
+    border-radius: 12px;
+}
 
-    .search-filter-btn {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-    }
+.search-filter-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+}
 
-    .search-filter-btn img {
-        width: 14px;
-        height: 14px;
-    }
+.search-filter-btn img {
+    width: 14px;
+    height: 14px;
+}
 
-    .search-sort-btn svg {
-        width: 15px;
-        height: 15px;
-    }
+.search-sort-btn svg {
+    width: 15px;
+    height: 15px;
+}
 
-    #searchInput {
-        font-size: 13px;
-    }
+#searchInput {
+    font-size: 13px;
+}
+
+.sidebar-top > .app-header .brand-mark,
+.sidebar-top > .app-header .brand-mark:hover,
+.sidebar-top > .app-header .brand-mark:focus,
+.sidebar-top > .app-header .brand-mark:focus-visible {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    text-decoration: none;
+    outline: none;
 }
