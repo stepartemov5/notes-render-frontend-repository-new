@@ -4656,41 +4656,31 @@ body.lang-out .editor > * {
 
 
 .sidebar-top > .app-header .settings-btn {
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: 0;
     background: transparent;
-    transition: background-color 0.16s var(--ease);
 }
 
 .sidebar-top > .app-header .settings-btn img {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     filter: var(--icon-filter, none);
     opacity: 1;
-    transform: rotate(0);
-    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    transform: rotate(0deg);
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @media (hover: hover) {
-    .sidebar-top > .app-header .settings-btn:hover {
-        background: var(--accent-subtle);
-    }
-
     .sidebar-top > .app-header .settings-btn:hover img {
-        transform: rotate(45deg);
+        transform: rotate(90deg);
     }
-}
-
-.sidebar-top > .app-header .settings-btn:active {
-    background: var(--accent-subtle);
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .sidebar-top > .app-header .settings-btn,
     .sidebar-top > .app-header .settings-btn img {
         transition: none;
     }
