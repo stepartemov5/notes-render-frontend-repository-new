@@ -5484,8 +5484,8 @@ body #settingsBtn img {
     }
 
     html[data-ui-style="updated"] .sidebar-top > .app-header > #settingsBtn img {
-        width: 25px;
-        height: 25px;
+        width: 20px;
+        height: 20px;
     }
 
     .settings-header > #closeSettingsBtn {
@@ -5802,8 +5802,8 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #settingsBtn img {
-        width: 29px;
-        height: 29px;
+        width: 20px;
+        height: 20px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn {
