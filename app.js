@@ -4658,16 +4658,11 @@ import {
             closeFormulaEditPopover();
     }
     const TOOLBAR_KEY = 'startNotes.toolbar';
-    function sideDockOf() {
-        return null;
-    }
     function setupToolbarDock() {
         try {
             localStorage.removeItem(TOOLBAR_KEY);
         }
         catch (e) { }
-        document.documentElement.dataset.toolbarDock = 'bottom';
-        document.documentElement.dataset.toolbarSmall = 'false';
     }
     function placeDropdown(popover, anchor) {
         popover.classList.add('tool-dropdown');
@@ -4684,17 +4679,6 @@ import {
             top = a.top - p.height - gap;
             above = true;
         }
-        const side = sideDockOf(anchor);
-        if (side) {
-            const bar = el.toolbar.getBoundingClientRect();
-            const middle = a.top + a.height / 2;
-            above = false;
-            left = side === 'left' ? bar.right + gap : bar.left - p.width - gap;
-            top = Math.max(margin, Math.min(middle - Math.min(28, p.height / 2), window.innerHeight - p.height - margin));
-            popover.style.setProperty('--arrow-y', `${Math.max(16, Math.min(middle - top, p.height - 16))}px`);
-        }
-        popover.classList.toggle('beside-left', side === 'left');
-        popover.classList.toggle('beside-right', side === 'right');
         const arrow = Math.max(16, Math.min(center - left, p.width - 16));
         popover.style.left = `${left}px`;
         popover.style.top = `${top}px`;
