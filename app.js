@@ -3999,6 +3999,9 @@ import {
         dropdown.className = 'search-menu';
         dropdown.id = 'searchFilterDropdown';
         dropdown.innerHTML = `
+            <div class="search-menu-head">
+                <span class="search-menu-caption">${t('Поиск по заметкам')}</span>
+            </div>
             <div class="search-menu-list" role="radiogroup" style="--i:${Math.max(0, filterKeys.indexOf(searchFilter))}">
                 <span class="search-menu-thumb" aria-hidden="true"></span>
                 ${filterKeys.map(key => menuOptionHtml({
@@ -4156,6 +4159,9 @@ import {
         dropdown.className = 'search-menu search-sort-menu';
         dropdown.id = 'searchSortDropdown';
         dropdown.innerHTML = `
+            <div class="search-menu-head">
+                <span class="search-menu-caption">${t('Сортировка заметок')}</span>
+            </div>
             <div class="search-menu-list" role="radiogroup" style="--i:${Math.max(0, SORT_KEYS.indexOf(sortState.key))}">
                 <span class="search-menu-thumb" aria-hidden="true"></span>
                 ${SORT_KEYS.map(key => menuOptionHtml({
