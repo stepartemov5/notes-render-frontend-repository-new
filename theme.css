@@ -220,10 +220,11 @@ body.editor-fullscreen .sidebar {
 .settings-btn img {
     width: 16px;
     height: 16px;
-    opacity: 0.58;
+    filter: var(--icon-filter, none);
+    opacity: 0.85;
     transition: opacity 0.15s var(--ease), filter 0.15s var(--ease);
 }@media (hover: hover) {.settings-btn:hover img{
-    opacity: 0.9;
+    opacity: 1;
 }}
 
 .new-note {
