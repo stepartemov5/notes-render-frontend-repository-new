@@ -3788,7 +3788,7 @@ import {
         closeAccountPanel();
         el.loginBtn.focus();
     }
-    function closeAccountPanel() {
+    function closeAccountPanel(immediate = false) {
         if (!accountPanel)
             return;
         const panel = accountPanel.el;
@@ -3798,6 +3798,13 @@ import {
         document.removeEventListener('mousedown', handleAccountPanelOutsideClick);
         document.removeEventListener('keydown', handleAccountPanelKeydown, true);
         panel.style.pointerEvents = 'none';
+        if (immediate) {
+            if (footerMotion)
+                footerMotion.finish();
+            panel.remove();
+            syncFooterHeight();
+            return;
+        }
         const shift = footerMotion ? new DOMMatrixReadOnly(getComputedStyle(panel.firstElementChild).transform).m42 : 0;
         if (footerMotion)
             footerMotion.finish();
@@ -3812,6 +3819,8 @@ import {
         openAccountPanel(currentUser ? 'account' : 'login');
     }
     function openAccountPanel(mode, options = {}) {
+        if (el.body.classList.contains('settings-open'))
+            return;
         if (el.body.classList.contains('editor-fullscreen')) {
             el.body.classList.remove('editor-fullscreen');
             updateFullscreenIcon();
@@ -5575,7 +5584,7 @@ import {
         }
     }
     function openSettings() {
-        closeAccountPanel();
+        closeAccountPanel(true);
         closeFilterDropdown();
         closeSortDropdown();
         el.settingsPanel.classList.add('open');
