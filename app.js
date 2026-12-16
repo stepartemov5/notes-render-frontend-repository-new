@@ -35,6 +35,17 @@ import {
         }
     }
     let activeUIStyle = readUIStyle();
+    const EDITOR_STYLE_KEY = 'startNotes.editorStyle';
+    const EDITOR_STYLE_KEYS = new Set(['classic', 'sheet', 'focus']);
+    function readEditorStyle() {
+        try {
+            const saved = localStorage.getItem(EDITOR_STYLE_KEY);
+            return EDITOR_STYLE_KEYS.has(saved) ? saved : 'classic';
+        }
+        catch (e) {
+            return 'classic';
+        }
+    }
     const FONT_KEY = 'startNotes.fontSize';
     const SEARCH_FILTER_KEY = 'startNotes.searchFilter';
     const TRASH_DAY_OPTIONS = [7, 15, 30];
@@ -69,6 +80,9 @@ import {
     let otherNotes = [];
     let otherTrash = [];
     let separateBySignIn = false;
+    let savedSeparateBySignIn = false;
+    let spaceChangeId = 0;
+    let spaceSaving = Promise.resolve();
     let spaceSettingsPromise = null;
     let activeNoteId = null;
     let isLoading = false;
@@ -85,6 +99,7 @@ import {
         sidebarHeader: $('.sidebar-top > .app-header'),
         footerRow: $('.footer-row'),
         uiStyleOptions: $$('[data-ui-style-choice]'),
+        editorStyleOptions: $$('[data-editor-style-choice]'),
         loginBtn: $('#loginBtn'),
         settingsBtn: $('#settingsBtn'),
         welcomeScreen: $('#welcomeScreen'),
@@ -1701,6 +1716,19 @@ import {
         d.innerHTML = String(html || '').replace(/(<\/(?:p|div|li|h[1-6]|blockquote|pre|td|tr)>|<br\s*\/?>)/gi, '$1 ');
         return (d.textContent || '').replace(/\s+/g, ' ').trim();
     }
+    const plainTexts = new Map();
+    function plainText(note) {
+        if (note.secret) {
+            plainTexts.delete(note.id);
+            return stripHtml(note.content);
+        }
+        const cached = plainTexts.get(note.id);
+        if (cached && cached.content === note.content)
+            return cached.text;
+        const text = stripHtml(note.content);
+        plainTexts.set(note.id, { content: note.content, text });
+        return text;
+    }
     function formatDate(ts) {
         const d = new Date(ts);
         const now = new Date();
@@ -1837,6 +1865,7 @@ import {
                         return;
                     const settings = snapshot.docs.find(d => d.id === 'settings');
                     separateBySignIn = !!(settings && settings.data().separateBySignIn);
+                    savedSeparateBySignIn = separateBySignIn;
                     const storedDays = settings ? Number(settings.data().trashDays) : NaN;
                     trashDays = TRASH_DAY_OPTIONS.includes(storedDays) ? storedDays : 15;
                     updateSpaceSetting();
@@ -1850,6 +1879,7 @@ import {
         return spaceSettingsPromise;
     }
     function applySpaces() {
+        const previousId = activeNoteId;
         [notes, otherNotes] = splitBySpace([...notes, ...otherNotes]);
         [trashedNotes, otherTrash] = splitBySpace([...trashedNotes, ...otherTrash]);
         selectedNoteIds.clear();
@@ -1859,7 +1889,8 @@ import {
         }
         renderNotesList();
         renderTrash();
-        renderEditor();
+        if (activeNoteId !== previousId)
+            renderEditor();
         renderSelectionBar();
     }
     const PROVIDER_NAMES = { google: 'Google', github: 'GitHub', discord: 'Discord', figma: 'Figma' };
@@ -1873,40 +1904,44 @@ import {
         const space = currentSpace();
         el.spaceCurrent.textContent = space ? t('Вы вошли через {name}', { name: PROVIDER_NAMES[space] || space }) : '';
     }
-    async function toggleSeparateBySignIn() {
-        if (!currentUser)
+    function afterNextPaint() {
+        return new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 0)));
+    }
+    async function saveSeparateBySignIn(user, changeId) {
+        if (currentUser !== user || changeId !== spaceChangeId)
             return;
-        await ensureSpaceSettings();
-        await persistActiveNote();
-        const previous = separateBySignIn;
-        separateBySignIn = !separateBySignIn;
-        updateSpaceSetting();
-        applySpaces();
+        const value = separateBySignIn;
         try {
-            await setDoc(doc(db, "users", currentUser.uid, "vault", "settings"), { separateBySignIn, trashDays });
+            await setDoc(doc(db, "users", user.uid, "vault", "settings"), { separateBySignIn: value, trashDays });
+            if (currentUser === user)
+                savedSeparateBySignIn = value;
         }
         catch (error) {
-            separateBySignIn = previous;
+            if (currentUser !== user || changeId !== spaceChangeId)
+                return;
+            separateBySignIn = savedSeparateBySignIn;
             updateSpaceSetting();
             applySpaces();
             handleFirebaseError(error);
             showErrorToast(t('Настройка не сохранена'), t('Вернулось прежнее значение.'));
-            return;
         }
-        if (!navigator.onLine)
+    }
+    async function toggleSeparateBySignIn() {
+        if (!currentUser)
             return;
         const user = currentUser;
-        try {
-            await persistActiveNote();
-            await Promise.all([loadNotes(), loadTrash()]);
-        }
-        catch (error) {
-            console.error(error);
-            return;
-        }
+        await ensureSpaceSettings();
         if (currentUser !== user)
             return;
+        const changeId = ++spaceChangeId;
+        separateBySignIn = !separateBySignIn;
+        updateSpaceSetting();
+        await afterNextPaint();
+        if (currentUser !== user || changeId !== spaceChangeId)
+            return;
+        persistActiveNote();
         applySpaces();
+        spaceSaving = spaceSaving.then(() => saveSeparateBySignIn(user, changeId));
     }
     function getTrashedNote(id) {
         return trashedNotes.find(n => n.id === id) || null;
@@ -1923,7 +1958,7 @@ import {
     }
     function renderNoteCard(note) {
         const title = note.title.trim() || t('Заметка');
-        const preview = stripHtml(note.content).slice(0, 140);
+        const preview = plainText(note).slice(0, 140);
         const tags = note.tags && note.tags.length
             ? `<div class="note-card-tags">${note.tags.map(t => `<span class="note-card-tag">${escapeHtml(t)}</span>`).join('')}</div>`
             : '';
@@ -1987,6 +2022,108 @@ import {
         });
         return card;
     }
+    const noteCards = new Map();
+    function noteCardFor(note, today) {
+        const key = [lang, today, note.updatedAt, note.title, plainText(note).slice(0, 140), ...(note.tags || [])].join('\u0001');
+        let entry = noteCards.get(note.id);
+        if (!entry || entry.key !== key) {
+            entry = { key, card: renderNoteCard(note) };
+            noteCards.set(note.id, entry);
+        }
+        entry.card.classList.toggle('active', note.id === activeNoteId);
+        entry.card.querySelector('.note-card-checkbox').classList.toggle('checked', selectedNoteIds.has(note.id));
+        return entry.card;
+    }
+    function syncChildren(container, nodes) {
+        const keep = new Set(nodes);
+        Array.from(container.childNodes).forEach(child => {
+            if (!keep.has(child))
+                child.remove();
+        });
+        let current = container.firstChild;
+        nodes.forEach(node => {
+            if (node === current)
+                current = current.nextSibling;
+            else
+                container.insertBefore(node, current);
+        });
+    }
+    const noteMarker = { from: null, frame: 0, el: null, motion: null };
+    function activeCardBox() {
+        const list = document.querySelector('.notes-list');
+        const card = list && list.querySelector('.note-card.active');
+        if (!card || card.closest('.collapsed'))
+            return null;
+        const base = list.getBoundingClientRect();
+        const box = card.getBoundingClientRect();
+        if (box.height < 30)
+            return null;
+        return {
+            id: card.dataset.id,
+            left: box.left - base.left + 4,
+            top: box.top - base.top + list.scrollTop + 12,
+            height: box.height - 24
+        };
+    }
+    function stopNoteMarker() {
+        if (!noteMarker.el)
+            return;
+        noteMarker.motion.cancel();
+        noteMarker.el.remove();
+        noteMarker.el = null;
+        noteMarker.motion = null;
+        document.querySelector('.notes-list').classList.remove('marker-moving');
+    }
+    function trackNoteMarker() {
+        if (activeUIStyle !== 'minimal' || window.innerWidth <= 760 || noteMarker.frame)
+            return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+            return;
+        noteMarker.from = activeCardBox();
+        if (noteMarker.el && noteMarker.from) {
+            const list = document.querySelector('.notes-list');
+            const box = noteMarker.el.getBoundingClientRect();
+            noteMarker.from.top = box.top - list.getBoundingClientRect().top + list.scrollTop;
+            noteMarker.from.height = box.height;
+        }
+        noteMarker.frame = requestAnimationFrame(() => {
+            noteMarker.frame = 0;
+            const from = noteMarker.from;
+            const to = activeCardBox();
+            if (!from || !to || from.id === to.id)
+                return;
+            slideNoteMarker(from, to);
+        });
+    }
+    function slideNoteMarker(from, to) {
+        stopNoteMarker();
+        const list = document.querySelector('.notes-list');
+        const marker = document.createElement('span');
+        marker.className = 'note-marker';
+        marker.style.left = `${to.left}px`;
+        marker.style.top = `${to.top}px`;
+        marker.style.height = `${to.height}px`;
+        list.appendChild(marker);
+        list.classList.add('marker-moving');
+        const pose = (top, height) => `translateY(${top - to.top}px) scaleY(${height / to.height})`;
+        const distance = Math.abs(to.top - from.top);
+        const top = Math.min(from.top, to.top);
+        const bottom = Math.max(from.top + from.height, to.top + to.height);
+        const frames = [{ transform: pose(from.top, from.height) }];
+        if (distance < 260)
+            frames.push({ transform: pose(top, bottom - top), offset: 0.42 });
+        frames.push({ transform: pose(to.top, to.height) });
+        const motion = marker.animate(frames, {
+            duration: Math.min(520, 300 + distance * 0.3),
+            easing: 'cubic-bezier(0.4, 0, 0.2, 1)'
+        });
+        noteMarker.el = marker;
+        noteMarker.motion = motion;
+        motion.onfinish = () => {
+            if (noteMarker.el === marker)
+                stopNoteMarker();
+        };
+    }
     function renderNotesList() {
         if (isLoading) {
             renderNotesLoader();
@@ -1994,6 +2131,7 @@ import {
             return;
         }
         clearNotesLoader();
+        trackNoteMarker();
         const query = el.searchInput.value.trim().toLowerCase();
         const byDate = noteComparator();
         const filtered = notes.filter(n => {
@@ -2002,7 +2140,7 @@ import {
             if (!query)
                 return true;
             const inTitle = n.title.toLowerCase().includes(query);
-            const inContent = stripHtml(n.content).toLowerCase().includes(query);
+            const inContent = plainText(n).toLowerCase().includes(query);
             const inTags = (n.tags || []).some(t => t.toLowerCase().includes(query));
             if (searchFilter === 'title')
                 return inTitle;
@@ -2015,27 +2153,22 @@ import {
         const pinned = filtered.filter(n => n.pinned).sort(byDate);
         const regular = filtered.filter(n => !n.pinned).sort(byDate);
         const openNotesCount = notes.filter(n => !n.secret).length;
-        el.pinnedNotes.innerHTML = '';
-        el.notesList.innerHTML = '';
-        if (pinned.length) {
-            pinned.forEach(n => el.pinnedNotes.appendChild(renderNoteCard(n)));
+        const today = new Date().toDateString();
+        const pinnedNodes = pinned.map(n => noteCardFor(n, today));
+        const regularNodes = regular.map(n => noteCardFor(n, today));
+        if (!pinned.length && query) {
+            pinnedNodes.push(emptyState({ icon: 'search.svg', title: t('Ничего не найдено'), compact: true }));
         }
-        else if (query) {
-            el.pinnedNotes.appendChild(emptyState({ icon: 'search.svg', title: t('Ничего не найдено'), compact: true }));
-        }
-        else {
-            el.pinnedNotes.appendChild(emptyState({
+        else if (!pinned.length) {
+            pinnedNodes.push(emptyState({
                 icon: 'pin.svg',
                 title: t('Ничего не закреплено'),
                 text: '',
                 compact: true
             }));
         }
-        if (regular.length) {
-            regular.forEach(n => el.notesList.appendChild(renderNoteCard(n)));
-        }
-        else if (query && !pinned.length) {
-            el.notesList.appendChild(emptyState({
+        if (!regular.length && query && !pinned.length) {
+            regularNodes.push(emptyState({
                 icon: 'search.svg',
                 title: t('Ничего не найдено'),
                 text: '',
@@ -2043,19 +2176,19 @@ import {
                 onAction: resetSearch
             }));
         }
-        else if (query) {
-            el.notesList.appendChild(emptyState({ icon: 'search.svg', title: t('Ничего не найдено'), compact: true }));
+        else if (!regular.length && query) {
+            regularNodes.push(emptyState({ icon: 'search.svg', title: t('Ничего не найдено'), compact: true }));
         }
-        else if (openNotesCount) {
-            el.notesList.appendChild(emptyState({
+        else if (!regular.length && openNotesCount) {
+            regularNodes.push(emptyState({
                 icon: 'pin.svg',
                 title: t('Все заметки закреплены'),
                 text: '',
                 compact: true
             }));
         }
-        else {
-            el.notesList.appendChild(emptyState({
+        else if (!regular.length) {
+            regularNodes.push(emptyState({
                 icon: 'plus.svg',
                 title: t('Тут пока пусто'),
                 text: '',
@@ -2063,6 +2196,13 @@ import {
                 onAction: () => createNote()
             }));
         }
+        syncChildren(el.pinnedNotes, pinnedNodes);
+        syncChildren(el.notesList, regularNodes);
+        const shown = new Set(filtered.map(n => n.id));
+        noteCards.forEach((entry, id) => {
+            if (!shown.has(id))
+                noteCards.delete(id);
+        });
         setListCount(el.pinnedCount, pinned.length);
         setListCount(el.allNotesCount, regular.length);
         settleEmptyAnimation(el.pinnedNotes);
@@ -2282,6 +2422,7 @@ import {
         settleEmptyAnimation(el.trashList);
     }
     function renderTrashInner() {
+        trackNoteMarker();
         el.trashList.innerHTML = '';
         if (trashedNotes.length === 0) {
             el.trashList.appendChild(emptyState({
@@ -2300,7 +2441,7 @@ import {
             const days = daysLeft(note);
             const hidden = note.secret && note.locked;
             const title = hidden ? t('Секретная заметка') : (note.title.trim() || t('Заметка'));
-            const preview = hidden ? '' : stripHtml(note.content).slice(0, 100);
+            const preview = hidden ? '' : plainText(note).slice(0, 100);
             const urgent = days <= 3;
             const card = document.createElement('div');
             card.className = 'note-card trash-card' + (note.id === activeNoteId ? ' active' : '');
@@ -2553,6 +2694,7 @@ import {
             return;
         }
         const wasPinned = !!note.pinned;
+        plainTexts.delete(note.id);
         note.secret = true;
         note.locked = false;
         note.pinned = false;
@@ -3842,7 +3984,7 @@ import {
         });
         card.querySelector('[data-act="switch"]').addEventListener('click', () => openAccountPanel('switch'));
         card.querySelector('[data-act="logout"]').addEventListener('click', () => openAccountPanel('logout'));
-        card.querySelector('[data-act="switch"]').focus();
+        card.querySelector('[data-act="switch"]').focus({ preventScroll: true });
     }
     function renderLogoutCard(card) {
         card.innerHTML = `
@@ -5402,7 +5544,7 @@ import {
         const next = UI_STYLE_KEYS.has(style) ? style : 'updated';
         activeUIStyle = next;
         document.documentElement.dataset.uiStyle = next;
-        if (next === 'classic') {
+        if (next !== 'minimal') {
             el.sidebarHeader.insertBefore(el.settingsBtn, el.newNoteBtn);
         }
         else if (el.settingsBtn.parentElement !== el.footerRow) {
@@ -5421,17 +5563,34 @@ import {
         }
         if (el.sidebarFooter && el.sidebarShell && el.settingsPanel) {
             const footerHeight = Math.ceil(el.sidebarFooter.getBoundingClientRect().height);
-            el.sidebarShell.style.setProperty('--sidebar-footer-height', `${footerHeight}px`);
             el.settingsPanel.style.bottom = `${footerHeight}px`;
             el.settingsPanel.style.height = 'auto';
+        }
+    }
+    function applyEditorStyle(style, persist = true) {
+        const next = EDITOR_STYLE_KEYS.has(style) ? style : 'classic';
+        document.documentElement.dataset.editorStyle = next;
+        el.editorStyleOptions.forEach(option => {
+            const selected = option.dataset.editorStyleChoice === next;
+            option.classList.toggle('active', selected);
+            option.setAttribute('aria-checked', String(selected));
+        });
+        closeAllDropdowns();
+        hideCodeCopy();
+        if (persist) {
+            try {
+                localStorage.setItem(EDITOR_STYLE_KEY, next);
+            }
+            catch (e) { }
         }
     }
     function setupSettingsPanelBounds() {
         if (!el.sidebarShell || !el.sidebarFooter)
             return;
         const sync = () => {
+            if (!el.settingsPanel.classList.contains('open'))
+                return;
             const footerHeight = Math.ceil(el.sidebarFooter.getBoundingClientRect().height);
-            el.sidebarShell.style.setProperty('--sidebar-footer-height', `${footerHeight}px`);
             el.settingsPanel.style.bottom = `${footerHeight}px`;
             el.settingsPanel.style.height = 'auto';
         };
@@ -5663,8 +5822,11 @@ import {
         if ((user ? user.uid : null) !== (currentUser ? currentUser.uid : null))
             resetVaultState();
         currentUser = user;
+        plainTexts.clear();
+        noteCards.clear();
         spaceSettingsPromise = null;
         separateBySignIn = false;
+        savedSeparateBySignIn = false;
         trashDays = 15;
         updateSpaceSetting();
         updateTrashDaysControls();
@@ -7390,6 +7552,7 @@ import {
     function init() {
         loadTheme();
         applyUIStyle(activeUIStyle, false);
+        applyEditorStyle(readEditorStyle(), false);
         loadFontSize();
         loadSaveStatusVisibility();
         loadNoteStatsSetting();
@@ -7422,6 +7585,7 @@ import {
             el.trashList.classList.toggle('collapsed');
         });
         el.uiStyleOptions.forEach(btn => btn.addEventListener('click', () => applyUIStyle(btn.dataset.uiStyleChoice)));
+        el.editorStyleOptions.forEach(btn => btn.addEventListener('click', () => applyEditorStyle(btn.dataset.editorStyleChoice)));
         el.themeOptions.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true)));
         document.querySelectorAll('.lang-option').forEach(btn => {
             btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
