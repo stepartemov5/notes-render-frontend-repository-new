@@ -18,7 +18,7 @@ import {
     'use strict';
     translateDom(document.body);
     const APP_VERSION = '4.2.4';
-    const APP_BUILD = new Date(2026, 11, 17);
+    const APP_BUILD = new Date(2026, 11, 14);
     function appBuildDate() {
         return APP_BUILD.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '');
     }
