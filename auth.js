@@ -169,6 +169,11 @@ async function startGoogleRedirect() {
 }
 
 async function supabaseRedirect(provider) {
+    if (window.notesNative) {
+        await window.notesNative.signIn(provider, PROVIDER_OPTIONS[provider]);
+        return;
+    }
+
     const { error } = await supabase.auth.signInWithOAuth({
         provider,
         options: {

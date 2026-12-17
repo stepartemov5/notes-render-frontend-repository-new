@@ -237,7 +237,7 @@ function validRpHost() {
 }
 
 export function passkeysAvailable() {
-    return !!(window.isSecureContext && window.PublicKeyCredential && navigator.credentials && validRpHost());
+    return !!(!window.notesNative && window.isSecureContext && window.PublicKeyCredential && navigator.credentials && validRpHost());
 }
 
 export async function passkeyPrfSupport() {
@@ -395,4 +395,4 @@ export function removeVaultPasskey(meta, id) {
         ...meta,
         passkeys: (meta.passkeys || []).filter(p => p.id !== id)
     };
-}
+}

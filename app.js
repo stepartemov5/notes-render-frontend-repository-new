@@ -17,8 +17,8 @@ import {
 (() => {
     'use strict';
     translateDom(document.body);
-    const APP_VERSION = '4.2.3';
-    const APP_BUILD = new Date(2026, 11, 14);
+    const APP_VERSION = '4.2.4';
+    const APP_BUILD = new Date(2026, 11, 17);
     function appBuildDate() {
         return APP_BUILD.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' }).replace(' г.', '');
     }
@@ -26,7 +26,13 @@ import {
     const UI_STYLE_KEY = 'startNotes.uiStyle';
     const UI_STYLE_KEYS = new Set(['classic', 'updated']);
     function readUIStyle() {
-        return 'updated';
+        try {
+            const saved = localStorage.getItem(UI_STYLE_KEY);
+            return UI_STYLE_KEYS.has(saved) ? saved : 'updated';
+        }
+        catch (e) {
+            return 'updated';
+        }
     }
     const EDITOR_STYLE_KEY = 'startNotes.editorStyle';
     const EDITOR_STYLE_KEYS = new Set(['classic', 'focus']);
@@ -4658,25 +4664,54 @@ import {
             closeFormulaEditPopover();
     }
     const TOOLBAR_SPOT_KEY = 'startNotes.toolbarSpot';
+    let syncToolbar = () => { };
     function setupToolbarDrag() {
         const bar = el.toolbar;
+        const editor = bar.parentElement;
         const root = document.documentElement;
         const grip = document.createElement('span');
         const edge = 8;
+        const edgeZone = 28;
+        const push = 36;
+        const pull = 72;
         let spot = null;
         let drag = null;
         grip.className = 'toolbar-grip';
         bar.prepend(grip);
         const part = value => Math.max(0, Math.min(1, value));
+        const readSide = value => (value === 'left' || value === 'right' ? value : null);
+        const noteArea = () => {
+            const top = el.noteContent.offsetTop + edge;
+            const bottom = editor.clientHeight - el.noteContent.offsetTop - el.noteContent.offsetHeight + edge;
+            return { top, bottom, width: editor.clientWidth - edge * 2, height: editor.clientHeight - top - bottom };
+        };
+        syncToolbar = () => {
+            if (root.dataset.editorStyle !== 'focus' || !spot || !bar.offsetWidth)
+                return;
+            const area = noteArea();
+            editor.style.setProperty('--toolbar-top', `${area.top}px`);
+            editor.style.setProperty('--toolbar-bottom', `${area.bottom}px`);
+            bar.classList.remove('wide');
+            if (spot.side && bar.scrollHeight > bar.clientHeight)
+                bar.classList.add('wide');
+            editor.style.setProperty('--toolbar-room', `${bar.offsetWidth + edge * 3}px`);
+        };
         const place = next => {
+            const turned = (spot && spot.side) !== (next && next.side);
             spot = next;
             root.toggleAttribute('data-toolbar-free', Boolean(next));
-            root.toggleAttribute('data-toolbar-side', Boolean(next && next.side));
-            root.dataset.toolbarSide = next && next.side ? next.side : '';
-            if (!next)
+            if (next && next.side)
+                root.dataset.toolbarSide = next.side;
+            else
+                delete root.dataset.toolbarSide;
+            if (!next) {
+                bar.classList.remove('wide');
                 return;
+            }
             bar.style.setProperty('--toolbar-x', next.x);
             bar.style.setProperty('--toolbar-y', next.y);
+            if (turned)
+                syncToolbar();
         };
         const save = () => {
             try {
@@ -4687,10 +4722,29 @@ import {
             }
             catch (e) { }
         };
+        const pickSide = (x, box) => {
+            if (spot.side) {
+                const inward = spot.side === 'left' ? x - drag.edgeX : drag.edgeX - x;
+                if (inward < 0)
+                    drag.edgeX = x;
+                return inward > pull ? null : spot.side;
+            }
+            if (x < box.left + edgeZone)
+                return 'left';
+            if (x > box.right - edgeZone)
+                return 'right';
+            const left = x - drag.dx;
+            const right = left + bar.offsetWidth;
+            if (box.width - edge * 2 - bar.offsetWidth < push * 2)
+                return null;
+            if (left < box.left + edge - push)
+                return 'left';
+            return right > box.right - edge + push ? 'right' : null;
+        };
         try {
             const saved = JSON.parse(localStorage.getItem(TOOLBAR_SPOT_KEY));
             if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y))
-                place({ x: part(saved.x), y: part(saved.y), side: saved.side === 'left' || saved.side === 'right' ? saved.side : null });
+                place({ x: part(saved.x), y: part(saved.y), side: readSide(saved.side) });
         }
         catch (e) { }
         bar.addEventListener('pointerdown', event => {
@@ -4699,12 +4753,15 @@ import {
             if (event.target !== grip && (event.pointerType !== 'mouse' || event.target.closest('button')))
                 return;
             const box = bar.getBoundingClientRect();
+            const side = spot ? spot.side : null;
             drag = {
                 id: event.pointerId,
                 x: event.clientX,
                 y: event.clientY,
                 dx: event.clientX - box.left,
                 dy: event.clientY - box.top,
+                holdX: side ? null : event.clientX - box.left,
+                edgeX: event.clientX,
                 moved: false
             };
             event.target.setPointerCapture(event.pointerId);
@@ -4719,34 +4776,39 @@ import {
                 closeAllDropdowns();
                 hideCodeCopy();
                 bar.classList.add('dragging');
-                if (!spot)
-                    place({ x: 0.5, y: 1 });
+                if (!spot) {
+                    place({ x: 0.5, y: 1, side: null });
+                    syncToolbar();
+                }
             }
-            const roomX = window.innerWidth - edge * 2 - bar.offsetWidth;
-            const roomY = window.innerHeight - edge * 2 - bar.offsetHeight;
+            const box = editor.getBoundingClientRect();
+            const was = spot.side;
+            const side = pickSide(event.clientX, box);
+            if (side !== was) {
+                place({ ...spot, side });
+                if (side) {
+                    drag.edgeX = event.clientX;
+                    drag.dy = grip.offsetTop + grip.offsetHeight / 2;
+                }
+                else {
+                    drag.dx = drag.holdX ?? (was === 'left' ? 14 : bar.offsetWidth - 14);
+                    drag.dy = bar.offsetHeight / 2;
+                }
+            }
+            const area = noteArea();
+            const roomX = area.width - bar.offsetWidth;
+            const roomY = area.height - bar.offsetHeight;
+            const sideX = side === 'left' ? 0 : 1;
             place({
-                x: roomX > 0 ? part((event.clientX - drag.dx - edge) / roomX) : 0.5,
-                y: roomY > 0 ? part((event.clientY - drag.dy - edge) / roomY) : 0.5
+                x: side ? sideX : roomX > 0 ? part((event.clientX - drag.dx - box.left - edge) / roomX) : 0.5,
+                y: roomY > 0 ? part((event.clientY - drag.dy - box.top - area.top) / roomY) : 0.5,
+                side
             });
         });
         const drop = event => {
             if (!drag || event.pointerId !== drag.id)
                 return;
             const { moved } = drag;
-            if (moved) {
-                const edgeSnap = 28;
-                const centerX = event.clientX;
-                let side = null;
-                if (centerX <= edgeSnap) side = 'left';
-                else if (centerX >= window.innerWidth - edgeSnap) side = 'right';
-                if (side) {
-                    const y = part((event.clientY - edge) / Math.max(1, window.innerHeight - bar.offsetHeight - edge * 2));
-                    place({ x: side === 'left' ? 0 : 1, y, side });
-                }
-                else if (spot && spot.side) {
-                    place({ x: part((event.clientX - edge) / Math.max(1, window.innerWidth - bar.offsetWidth - edge * 2)), y: spot.y, side: null });
-                }
-            }
             drag = null;
             bar.classList.remove('dragging');
             if (moved)
@@ -4759,9 +4821,39 @@ import {
             place(null);
             save();
         });
+        if (typeof ResizeObserver === 'function') {
+            const observer = new ResizeObserver(() => syncToolbar());
+            [editor, el.noteContent, bar].forEach(node => observer.observe(node, { box: 'border-box' }));
+        }
+        else {
+            window.addEventListener('resize', () => syncToolbar());
+        }
+        syncToolbar();
+    }
+    function placeBeside(popover, anchor, side) {
+        const margin = 12;
+        const gap = 10;
+        const a = anchor.getBoundingClientRect();
+        const bar = el.toolbar.getBoundingClientRect();
+        const center = a.top + a.height / 2;
+        const width = popover.offsetWidth;
+        const height = popover.offsetHeight;
+        const left = side === 'left' ? bar.right + gap : bar.left - gap - width;
+        const top = Math.max(margin, Math.min(center - Math.min(28, height / 2), window.innerHeight - height - margin));
+        popover.style.left = `${left}px`;
+        popover.style.top = `${top}px`;
+        popover.style.setProperty('--arrow-y', `${Math.max(16, Math.min(center - top, height - 16))}px`);
+        popover.classList.add(`beside-${side}`);
     }
     function placeDropdown(popover, anchor) {
         popover.classList.add('tool-dropdown');
+        const { editorStyle, toolbarSide } = document.documentElement.dataset;
+        if (toolbarSide && editorStyle === 'focus' && window.innerWidth > 760 && el.toolbar.contains(anchor)) {
+            placeBeside(popover, anchor, toolbarSide);
+            anchor.classList.add('open');
+            popover._anchor = anchor;
+            return;
+        }
         const margin = 12;
         const gap = 10;
         const a = anchor.getBoundingClientRect();
@@ -5586,14 +5678,17 @@ import {
         syncNotification = null;
     }
     function applyUIStyle(style, persist = true) {
-        const next = 'updated';
+        const next = UI_STYLE_KEYS.has(style) ? style : 'updated';
         document.documentElement.dataset.uiStyle = next;
         el.uiStyleOptions.forEach(option => {
             const selected = option.dataset.uiStyleChoice === next;
             option.classList.toggle('active', selected);
             option.setAttribute('aria-checked', String(selected));
         });
-        el.footerRow.append(el.settingsBtn);
+        if (next === 'classic')
+            el.newNoteBtn.before(el.settingsBtn);
+        else
+            el.footerRow.append(el.settingsBtn);
         if (persist) {
             try {
                 localStorage.setItem(UI_STYLE_KEY, next);
@@ -5611,6 +5706,7 @@ import {
         });
         closeAllDropdowns();
         hideCodeCopy();
+        syncToolbar();
         if (persist) {
             try {
                 localStorage.setItem(EDITOR_STYLE_KEY, next);
@@ -5767,23 +5863,7 @@ import {
         if (!menu)
             return;
         const button = menu.querySelector('.theme-menu-btn');
-        const list = menu.querySelector('.theme-menu-list');
         let detach = null;
-        const positionArrow = () => {
-            const buttonRect = button.getBoundingClientRect();
-            const listRect = list.getBoundingClientRect();
-            const center = buttonRect.left + buttonRect.width / 2 - listRect.left;
-            const offset = Math.max(16, Math.min(listRect.width - 16, center));
-            list.style.setProperty('--arrow-x', `${offset}px`);
-        };
-        button.addEventListener('transitionend', event => {
-            if (event.target.classList.contains('theme-menu-label'))
-                positionArrow();
-        });
-        window.addEventListener('resize', () => {
-            if (menu.classList.contains('open'))
-                positionArrow();
-        });
         const close = () => {
             menu.classList.remove('open');
             if (detach) {
@@ -5797,8 +5877,6 @@ import {
                 return;
             }
             menu.classList.add('open');
-            positionArrow();
-            window.requestAnimationFrame(positionArrow);
             detach = closeMenuOnOutside(menu, close);
         });
         menu.querySelectorAll('[data-theme-choice]').forEach(option => {
@@ -7620,9 +7698,7 @@ import {
             el.trashHeader.classList.toggle('collapsed');
             el.trashList.classList.toggle('collapsed');
         });
-        el.uiStyleOptions.forEach(btn => btn.addEventListener('click', () => {
-            if (btn.dataset.uiStyleChoice === 'updated') applyUIStyle('updated');
-        }));
+        el.uiStyleOptions.forEach(btn => btn.addEventListener('click', () => applyUIStyle(btn.dataset.uiStyleChoice)));
         el.editorStyleOptions.forEach(btn => btn.addEventListener('click', () => applyEditorStyle(btn.dataset.editorStyleChoice)));
         el.themeOptions.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true)));
         document.querySelectorAll('.lang-option').forEach(btn => {
@@ -7743,6 +7819,10 @@ import {
             persistActiveNote(true);
         });
         window.addEventListener('beforeunload', () => { persistActiveNote(); });
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden')
+                persistActiveNote();
+        });
         window.addEventListener('online', async () => {
             if (!currentUser)
                 return;
@@ -7772,7 +7852,7 @@ import {
         });
     }
     document.addEventListener('DOMContentLoaded', init);
-    if ('serviceWorker' in navigator && window.isSecureContext) {
+    if ('serviceWorker' in navigator && window.isSecureContext && !window.notesNative) {
         window.addEventListener('load', () => {
             navigator.serviceWorker.register('sw.js').catch(error => console.error(error));
         });

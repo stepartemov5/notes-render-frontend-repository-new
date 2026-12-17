@@ -187,7 +187,7 @@
     border-radius: 13px;
     background: var(--panel, #fff);
     box-shadow: var(--shadow-md);
-    transform-origin: var(--arrow-x, 50%) 0;
+    transform-origin: calc(100% - 20px) 0;
     opacity: 0;
     visibility: hidden;
     transform: translateY(-4px);
@@ -198,7 +198,7 @@
     content: '';
     position: absolute;
     top: -6px;
-    left: calc(var(--arrow-x, 50%) - 6px);
+    right: 15px;
     width: 10px;
     height: 10px;
     border-top: 1px solid var(--border, #e5e8ec);

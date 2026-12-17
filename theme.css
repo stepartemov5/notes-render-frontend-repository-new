@@ -5239,8 +5239,7 @@ html[data-ui-style="classic"] .settings-header > #closeSettingsBtn img {
     }
 }
 
-html[data-ui-style="classic"] .footer-row,
-html[data-ui-style="updated"] .footer-row {
+html[data-ui-style="classic"] .footer-row {
     grid-template-columns: minmax(0, 1fr);
 }
 
@@ -5564,7 +5563,7 @@ html[data-editor-style="focus"] .editor .toolbar {
     order: 2;
     align-self: center;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
     max-width: calc(100% - 32px);
     margin: 2px 0 6px;
     padding: 7px 12px;
@@ -5746,22 +5745,73 @@ html[data-editor-style="focus"] .editor-footer {
     }
 
     html[data-editor-style="focus"][data-toolbar-free] .editor .toolbar {
-        position: fixed;
-        top: calc(8px + (100vh - 16px) * var(--toolbar-y));
-        left: calc(8px + (100vw - 16px) * var(--toolbar-x));
-        z-index: 25;
+        position: absolute;
+        top: calc(var(--toolbar-top, 8px) + (100% - var(--toolbar-top, 8px) - var(--toolbar-bottom, 8px)) * var(--toolbar-y));
+        left: calc(8px + (100% - 16px) * var(--toolbar-x));
+        z-index: 4;
         width: max-content;
-        max-width: calc(100vw - 16px);
+        max-width: calc(100% - 16px);
         margin: 0;
         transform: translate(calc(-100% * var(--toolbar-x)), calc(-100% * var(--toolbar-y)));
     }
 
-    html[data-toolbar-free] body.settings-open .editor .toolbar {
-        z-index: 19;
+    html[data-editor-style="focus"][data-toolbar-free]:not([data-toolbar-side]) .editor .note-content {
+        padding-bottom: 96px;
     }
 
-    html[data-editor-style="focus"][data-toolbar-free] .editor .note-content {
-        padding-bottom: 96px;
+    html[data-editor-style="focus"][data-toolbar-side] .editor .toolbar {
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 5px;
+        max-height: calc(100% - var(--toolbar-top, 8px) - var(--toolbar-bottom, 8px));
+        padding: 6px;
+        overflow-x: hidden;
+        overflow-y: auto;
+        border-radius: 16px;
+        scrollbar-width: none;
+    }
+
+    html[data-editor-style="focus"][data-toolbar-side] .editor .toolbar-group {
+        flex-direction: column;
+        flex-shrink: 0;
+        gap: 0;
+    }
+
+    html[data-editor-style="focus"][data-toolbar-side] .editor .toolbar-group button {
+        width: 30px;
+        height: 30px;
+    }
+
+    html[data-editor-style="focus"][data-toolbar-side] .editor .toolbar.wide .toolbar-group {
+        flex-flow: row wrap;
+        justify-content: flex-start;
+        width: 60px;
+    }
+
+    html[data-editor-style="focus"][data-toolbar-side] .editor .toolbar-divider {
+        width: 18px;
+        height: 1px;
+    }
+
+    html[data-editor-style="focus"][data-toolbar-side] .toolbar-grip {
+        width: 30px;
+        height: 16px;
+        margin: 0;
+    }
+
+    html[data-editor-style="focus"][data-toolbar-side] .toolbar-grip::before {
+        width: 13px;
+        height: 8px;
+    }
+
+    html[data-editor-style="focus"][data-toolbar-side="left"] .editor .editor-header,
+    html[data-editor-style="focus"][data-toolbar-side="left"] .editor .note-content {
+        padding-left: max(var(--editor-gutter), var(--toolbar-room, 0px));
+    }
+
+    html[data-editor-style="focus"][data-toolbar-side="right"] .editor .note-content {
+        padding-right: max(var(--editor-gutter), var(--toolbar-room, 0px));
     }
 
     .toolbar.dragging,
@@ -5783,97 +5833,6 @@ html[data-ui-style="classic"] .new-note-label-classic {
 }
 
 
-.ui-style-unavailable {
-    cursor: not-allowed;
-    opacity: 0.62;
-}
-
-.ui-style-unavailable:hover {
-    border-color: var(--border);
-}
-
-.ui-style-option-status {
-    display: inline-flex;
-    align-items: center;
-    width: fit-content;
-    margin-top: 5px;
-    padding: 3px 7px;
-    border-radius: 6px;
-    background: var(--background);
-    color: var(--desc);
-    font-size: 10px;
-    font-weight: 600;
-}
-
-html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar,
-html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar {
-    flex-direction: column;
-    align-items: stretch;
-    width: max-content;
-    max-width: 68px;
-    max-height: calc(100vh - 16px);
-    padding: 8px 6px;
-    gap: 7px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    transform: translate(calc(-100% * var(--toolbar-x)), calc(-100% * var(--toolbar-y)));
-}
-
-html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar {
-    transform: translate(0, calc(-100% * var(--toolbar-y)));
-}
-
-html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar {
-    transform: translate(-100%, calc(-100% * var(--toolbar-y)));
-}
-
-html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar-group,
-html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-group {
-    flex-direction: column;
-    align-items: stretch;
-    width: 100%;
-}
-
-html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar-group button,
-html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-group button {
-    width: 34px;
-    height: 34px;
-    flex: 0 0 34px;
-}
-
-html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar-divider,
-html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-divider {
-    width: 22px;
-    height: 1px;
-    align-self: center;
-}
-
-html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar-grip,
-html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-grip {
-    width: 34px;
-    height: 18px;
-    margin: 0;
-    cursor: grab;
-}
-
-html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar-grip::before,
-html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-grip::before {
-    width: 14px;
-    height: 7px;
-}
-
-@media (max-width: 760px) {
-    html[data-toolbar-side] .editor .toolbar {
-        flex-direction: row;
-        width: auto;
-        max-width: calc(100vw - 16px);
-        max-height: none;
-        overflow-x: auto;
-        overflow-y: hidden;
-    }
-}
-
-
 @media (max-width: 760px) {
     .sidebar-footer .footer-row {
         display: grid;
@@ -5886,7 +5845,7 @@ html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-grip
     .sidebar-footer .footer-row > .account-panel {
         grid-column: 1 / -1;
         justify-self: stretch;
-        width: calc(100% + 52px);
+        width: 100%;
         min-width: 0;
         margin-left: 0;
         box-sizing: border-box;

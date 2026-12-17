@@ -1,4 +1,4 @@
-const CACHE = "startNotes-v37";
+const CACHE = "startNotes-v38";
 
 const SHELL = [
     "./",
@@ -55,6 +55,10 @@ function cacheable(request) {
     return CDN_HOSTS.has(url.hostname);
 }
 
+function usable(request, response) {
+    return !!response && (response.type !== "opaque" || request.mode === "no-cors");
+}
+
 async function networkFirst(request) {
     const cache = await caches.open(CACHE);
 
@@ -70,7 +74,7 @@ async function networkFirst(request) {
     catch (error) {
         const cached = await cache.match(request, { ignoreSearch: request.mode === "navigate" });
 
-        if (cached) {
+        if (usable(request, cached)) {
             return cached;
         }
 
@@ -90,7 +94,7 @@ async function cacheFirst(request) {
     const cache = await caches.open(CACHE);
     const cached = await cache.match(request);
 
-    if (cached) {
+    if (usable(request, cached)) {
         return cached;
     }
 

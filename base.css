@@ -102,6 +102,11 @@ input {
     color: var(--text);
 }
 
+::placeholder {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
 img {
     display: block;
     -webkit-user-drag: none;
