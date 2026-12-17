@@ -9,7 +9,7 @@
 @font-face {
     font-family: 'Manrope';
     src: url(Manrope-VariableFont_wght.ttf);
-    font-weight: 200 800;
+    font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
@@ -17,7 +17,7 @@
 @font-face {
     font-family: 'JetBrains Mono';
     src: url(JetBrainsMono[wght].ttf);
-    font-weight: 100 800;
+    font-weight: 400;
     font-style: normal;
     font-display: swap;
 }
@@ -41,7 +41,8 @@
     --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
     --sidebar-width: 320px;
     --font-size-base: 16px;
-    --mono: 'JetBrains Mono', 'Cascadia Code', 'Menlo', ui-monospace, monospace;
+    --mono: 'JetBrains Mono', 'Cascadia Code', 'Menlo', ui-monospace, monospace;
+
 }
 
 :root[data-theme="dark"] {
