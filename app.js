@@ -26,13 +26,7 @@ import {
     const UI_STYLE_KEY = 'startNotes.uiStyle';
     const UI_STYLE_KEYS = new Set(['classic', 'updated']);
     function readUIStyle() {
-        try {
-            const saved = localStorage.getItem(UI_STYLE_KEY);
-            return UI_STYLE_KEYS.has(saved) ? saved : 'updated';
-        }
-        catch (e) {
-            return 'updated';
-        }
+        return 'updated';
     }
     const EDITOR_STYLE_KEY = 'startNotes.editorStyle';
     const EDITOR_STYLE_KEYS = new Set(['classic', 'focus']);
@@ -4677,6 +4671,8 @@ import {
         const place = next => {
             spot = next;
             root.toggleAttribute('data-toolbar-free', Boolean(next));
+            root.toggleAttribute('data-toolbar-side', Boolean(next && next.side));
+            root.dataset.toolbarSide = next && next.side ? next.side : '';
             if (!next)
                 return;
             bar.style.setProperty('--toolbar-x', next.x);
@@ -4694,7 +4690,7 @@ import {
         try {
             const saved = JSON.parse(localStorage.getItem(TOOLBAR_SPOT_KEY));
             if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y))
-                place({ x: part(saved.x), y: part(saved.y) });
+                place({ x: part(saved.x), y: part(saved.y), side: saved.side === 'left' || saved.side === 'right' ? saved.side : null });
         }
         catch (e) { }
         bar.addEventListener('pointerdown', event => {
@@ -4737,6 +4733,20 @@ import {
             if (!drag || event.pointerId !== drag.id)
                 return;
             const { moved } = drag;
+            if (moved) {
+                const edgeSnap = 28;
+                const centerX = event.clientX;
+                let side = null;
+                if (centerX <= edgeSnap) side = 'left';
+                else if (centerX >= window.innerWidth - edgeSnap) side = 'right';
+                if (side) {
+                    const y = part((event.clientY - edge) / Math.max(1, window.innerHeight - bar.offsetHeight - edge * 2));
+                    place({ x: side === 'left' ? 0 : 1, y, side });
+                }
+                else if (spot && spot.side) {
+                    place({ x: part((event.clientX - edge) / Math.max(1, window.innerWidth - bar.offsetWidth - edge * 2)), y: spot.y, side: null });
+                }
+            }
             drag = null;
             bar.classList.remove('dragging');
             if (moved)
@@ -5576,14 +5586,14 @@ import {
         syncNotification = null;
     }
     function applyUIStyle(style, persist = true) {
-        const next = UI_STYLE_KEYS.has(style) ? style : 'updated';
+        const next = 'updated';
         document.documentElement.dataset.uiStyle = next;
         el.uiStyleOptions.forEach(option => {
             const selected = option.dataset.uiStyleChoice === next;
             option.classList.toggle('active', selected);
             option.setAttribute('aria-checked', String(selected));
         });
-        el.sidebarHeader.insertBefore(el.settingsBtn, el.newNoteBtn);
+        el.footerRow.insertBefore(el.settingsBtn, el.loginBtn);
         if (persist) {
             try {
                 localStorage.setItem(UI_STYLE_KEY, next);
@@ -7610,7 +7620,9 @@ import {
             el.trashHeader.classList.toggle('collapsed');
             el.trashList.classList.toggle('collapsed');
         });
-        el.uiStyleOptions.forEach(btn => btn.addEventListener('click', () => applyUIStyle(btn.dataset.uiStyleChoice)));
+        el.uiStyleOptions.forEach(btn => btn.addEventListener('click', () => {
+            if (btn.dataset.uiStyleChoice === 'updated') applyUIStyle('updated');
+        }));
         el.editorStyleOptions.forEach(btn => btn.addEventListener('click', () => applyEditorStyle(btn.dataset.editorStyleChoice)));
         el.themeOptions.forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.theme, true)));
         document.querySelectorAll('.lang-option').forEach(btn => {
