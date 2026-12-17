@@ -5876,15 +5876,28 @@ html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-grip
 
 @media (max-width: 760px) {
     .sidebar-footer .footer-row {
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 44px;
         align-items: center;
         gap: 8px;
         width: 100%;
     }
 
+    .sidebar-footer .footer-row > .account-panel {
+        grid-column: 1 / -1;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .sidebar-footer .footer-row > .login-btn {
+        grid-column: 1;
+        width: 100%;
+        min-width: 0;
+    }
+
     .sidebar-footer .footer-row > #settingsBtn {
         display: flex;
-        flex: 0 0 44px;
+        grid-column: 2;
         align-items: center;
         justify-content: center;
         width: 44px;
@@ -5899,10 +5912,5 @@ html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-grip
         width: 20px;
         height: 20px;
         opacity: 0.85;
-    }
-
-    .sidebar-footer .footer-row > .login-btn {
-        flex: 1 1 0;
-        min-width: 0;
     }
 }
