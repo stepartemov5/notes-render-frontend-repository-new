@@ -5593,7 +5593,7 @@ import {
             option.classList.toggle('active', selected);
             option.setAttribute('aria-checked', String(selected));
         });
-        el.footerRow.insertBefore(el.settingsBtn, el.loginBtn);
+        el.footerRow.append(el.settingsBtn);
         if (persist) {
             try {
                 localStorage.setItem(UI_STYLE_KEY, next);
