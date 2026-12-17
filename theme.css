@@ -6059,3 +6059,49 @@ html[data-ui-style="classic"] .settings-header > #closeSettingsBtn img {
         font-size: 20px;
     }
 }
+
+
+html[data-ui-style="updated"] .sidebar-footer .footer-row,
+html[data-ui-style="minimal"] .sidebar-footer .footer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html[data-ui-style="updated"] .sidebar-footer .footer-settings-btn,
+html[data-ui-style="minimal"] .sidebar-footer .footer-settings-btn {
+    display: flex;
+    flex: 0 0 38px;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: var(--background);
+    transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+
+html[data-ui-style="updated"] .sidebar-footer .footer-settings-btn img,
+html[data-ui-style="minimal"] .sidebar-footer .footer-settings-btn img {
+    width: 18px;
+    height: 18px;
+    filter: var(--icon-filter, none);
+    opacity: 0.8;
+    transform: none !important;
+}
+
+html[data-ui-style="updated"] .sidebar-footer .login-btn,
+html[data-ui-style="minimal"] .sidebar-footer .login-btn {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+@media (hover: hover) {
+    html[data-ui-style="updated"] .sidebar-footer .footer-settings-btn:hover,
+    html[data-ui-style="minimal"] .sidebar-footer .footer-settings-btn:hover {
+        border-color: var(--accent);
+        background: var(--accent-subtle);
+    }
+}
