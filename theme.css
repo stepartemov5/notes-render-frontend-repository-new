@@ -5886,7 +5886,7 @@ html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-grip
     .sidebar-footer .footer-row > .account-panel {
         grid-column: 1 / -1;
         justify-self: stretch;
-        width: auto;
+        width: calc(100% + 52px);
         min-width: 0;
         margin-left: 0;
         box-sizing: border-box;
