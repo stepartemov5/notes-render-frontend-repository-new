@@ -88,7 +88,6 @@ import {
     let selectedNoteIds = new Set();
     let selectionBarEl = null;
     let bulkDeleteNotificationHide = null;
-    let settingsFooterResizeObserver = null;
     const $ = sel => document.querySelector(sel);
     const $$ = sel => Array.from(document.querySelectorAll(sel));
     const el = {
@@ -3802,7 +3801,6 @@ import {
             if (footerMotion)
                 footerMotion.finish();
             panel.remove();
-            syncFooterHeight();
             return;
         }
         const shift = footerMotion ? new DOMMatrixReadOnly(getComputedStyle(panel.firstElementChild).transform).m42 : 0;
@@ -3819,8 +3817,7 @@ import {
         openAccountPanel(currentUser ? 'account' : 'login');
     }
     function openAccountPanel(mode, options = {}) {
-        if (el.body.classList.contains('settings-open'))
-            return;
+        closeSettings();
         if (el.body.classList.contains('editor-fullscreen')) {
             el.body.classList.remove('editor-fullscreen');
             updateFullscreenIcon();
@@ -4666,12 +4663,92 @@ import {
         if (except !== 'formula-edit')
             closeFormulaEditPopover();
     }
-    const TOOLBAR_KEY = 'startNotes.toolbar';
-    function setupToolbarDock() {
+    const TOOLBAR_SPOT_KEY = 'startNotes.toolbarSpot';
+    function setupToolbarDrag() {
+        const bar = el.toolbar;
+        const root = document.documentElement;
+        const grip = document.createElement('span');
+        const edge = 8;
+        let spot = null;
+        let drag = null;
+        grip.className = 'toolbar-grip';
+        bar.prepend(grip);
+        const part = value => Math.max(0, Math.min(1, value));
+        const place = next => {
+            spot = next;
+            root.toggleAttribute('data-toolbar-free', Boolean(next));
+            if (!next)
+                return;
+            bar.style.setProperty('--toolbar-x', next.x);
+            bar.style.setProperty('--toolbar-y', next.y);
+        };
+        const save = () => {
+            try {
+                if (spot)
+                    localStorage.setItem(TOOLBAR_SPOT_KEY, JSON.stringify(spot));
+                else
+                    localStorage.removeItem(TOOLBAR_SPOT_KEY);
+            }
+            catch (e) { }
+        };
         try {
-            localStorage.removeItem(TOOLBAR_KEY);
+            const saved = JSON.parse(localStorage.getItem(TOOLBAR_SPOT_KEY));
+            if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y))
+                place({ x: part(saved.x), y: part(saved.y) });
         }
         catch (e) { }
+        bar.addEventListener('pointerdown', event => {
+            if (drag || event.button !== 0 || root.dataset.editorStyle !== 'focus' || window.innerWidth <= 760)
+                return;
+            if (event.target !== grip && (event.pointerType !== 'mouse' || event.target.closest('button')))
+                return;
+            const box = bar.getBoundingClientRect();
+            drag = {
+                id: event.pointerId,
+                x: event.clientX,
+                y: event.clientY,
+                dx: event.clientX - box.left,
+                dy: event.clientY - box.top,
+                moved: false
+            };
+            event.target.setPointerCapture(event.pointerId);
+        });
+        bar.addEventListener('pointermove', event => {
+            if (!drag || event.pointerId !== drag.id)
+                return;
+            if (!drag.moved) {
+                if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 4)
+                    return;
+                drag.moved = true;
+                closeAllDropdowns();
+                hideCodeCopy();
+                bar.classList.add('dragging');
+                if (!spot)
+                    place({ x: 0.5, y: 1 });
+            }
+            const roomX = window.innerWidth - edge * 2 - bar.offsetWidth;
+            const roomY = window.innerHeight - edge * 2 - bar.offsetHeight;
+            place({
+                x: roomX > 0 ? part((event.clientX - drag.dx - edge) / roomX) : 0.5,
+                y: roomY > 0 ? part((event.clientY - drag.dy - edge) / roomY) : 0.5
+            });
+        });
+        const drop = event => {
+            if (!drag || event.pointerId !== drag.id)
+                return;
+            const { moved } = drag;
+            drag = null;
+            bar.classList.remove('dragging');
+            if (moved)
+                save();
+        };
+        bar.addEventListener('pointerup', drop);
+        bar.addEventListener('pointercancel', drop);
+        grip.addEventListener('dblclick', () => {
+            closeAllDropdowns();
+            place(null);
+            save();
+        });
     }
     function placeDropdown(popover, anchor) {
         popover.classList.add('tool-dropdown');
@@ -5532,9 +5609,6 @@ import {
         }
     }
     let footerMotion = null;
-    function syncFooterHeight(height = el.sidebarFooter.offsetHeight) {
-        el.sidebarShell.style.setProperty('--sidebar-footer-height', `${height}px`);
-    }
     function moveFooter(panel, from, to, height, after) {
         const footer = el.sidebarFooter;
         const inner = panel.firstElementChild;
@@ -5553,12 +5627,10 @@ import {
                 footer.style.marginTop = '';
                 if (after)
                     after();
-                syncFooterHeight();
             }
         };
         footerMotion = motion;
         footer.style.marginTop = `${-height}px`;
-        syncFooterHeight(footer.offsetHeight - height);
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
             motion.finish();
         else
@@ -5566,22 +5638,6 @@ import {
     }
     function footerPanelHeight(panel) {
         return panel.offsetHeight + (parseFloat(getComputedStyle(el.footerRow).rowGap) || 0);
-    }
-    function setupSettingsPanelBounds() {
-        if (!el.sidebarShell || !el.sidebarFooter)
-            return;
-        const sync = () => {
-            if (!footerMotion)
-                syncFooterHeight();
-        };
-        sync();
-        if (typeof ResizeObserver !== 'undefined') {
-            settingsFooterResizeObserver = new ResizeObserver(sync);
-            settingsFooterResizeObserver.observe(el.sidebarFooter);
-        }
-        else {
-            window.addEventListener('resize', sync, { passive: true });
-        }
     }
     function openSettings() {
         closeAccountPanel(true);
@@ -7634,7 +7690,7 @@ import {
         if (el.closeSettingsBtn)
             el.closeSettingsBtn.addEventListener('click', closeSettings);
         syncAllSelectorThumbs();
-        [setupSettingsPanelBounds, setupToolbarDock, setupAutoLockSettings, setupGoogleSans, setupFind].forEach(setup => {
+        [setupToolbarDrag, setupAutoLockSettings, setupGoogleSans, setupFind].forEach(setup => {
             try {
                 setup();
             }
