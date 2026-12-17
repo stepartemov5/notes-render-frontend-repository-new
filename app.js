@@ -5583,7 +5583,12 @@ import {
             option.classList.toggle('active', selected);
             option.setAttribute('aria-checked', String(selected));
         });
-        el.sidebarHeader.insertBefore(el.settingsBtn, el.newNoteBtn);
+        if (next === 'classic') {
+            el.sidebarHeader.insertBefore(el.settingsBtn, el.newNoteBtn);
+        }
+        else {
+            el.footerRow.insertBefore(el.settingsBtn, el.loginBtn);
+        }
         if (persist) {
             try {
                 localStorage.setItem(UI_STYLE_KEY, next);
