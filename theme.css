@@ -5781,3 +5781,94 @@ html[data-ui-style="classic"] .new-note-label-current {
 html[data-ui-style="classic"] .new-note-label-classic {
     display: inline;
 }
+
+
+.ui-style-unavailable {
+    cursor: not-allowed;
+    opacity: 0.62;
+}
+
+.ui-style-unavailable:hover {
+    border-color: var(--border);
+}
+
+.ui-style-option-status {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    margin-top: 5px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--background);
+    color: var(--desc);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar,
+html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    width: max-content;
+    max-width: 68px;
+    max-height: calc(100vh - 16px);
+    padding: 8px 6px;
+    gap: 7px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transform: translate(calc(-100% * var(--toolbar-x)), calc(-100% * var(--toolbar-y)));
+}
+
+html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar {
+    transform: translate(0, calc(-100% * var(--toolbar-y)));
+}
+
+html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar {
+    transform: translate(-100%, calc(-100% * var(--toolbar-y)));
+}
+
+html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar-group,
+html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-group {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+}
+
+html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar-group button,
+html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-group button {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+}
+
+html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar-divider,
+html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-divider {
+    width: 22px;
+    height: 1px;
+    align-self: center;
+}
+
+html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar-grip,
+html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-grip {
+    width: 34px;
+    height: 18px;
+    margin: 0;
+    cursor: grab;
+}
+
+html[data-editor-style="focus"][data-toolbar-side="left"] .editor .toolbar-grip::before,
+html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-grip::before {
+    width: 14px;
+    height: 7px;
+}
+
+@media (max-width: 760px) {
+    html[data-toolbar-side] .editor .toolbar {
+        flex-direction: row;
+        width: auto;
+        max-width: calc(100vw - 16px);
+        max-height: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+}
