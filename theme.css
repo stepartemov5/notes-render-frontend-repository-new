@@ -5925,36 +5925,10 @@ html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-grip
 
 
 html[data-ui-style="updated"] .sidebar-top > .app-header .brand-name {
-    font-size: 17px;
+    font-size: 19px;
 }
 
-html[data-ui-style="updated"] #fontSize {
-    height: 6px;
-    margin: 15px 0 13px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--border);
-    accent-color: var(--accent);
-    cursor: pointer;
-}
 
-html[data-ui-style="updated"] #fontSize::-webkit-slider-thumb {
-    width: 18px;
-    height: 18px;
-    border: 3px solid var(--panel);
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent);
-}
-
-html[data-ui-style="updated"] #fontSize::-moz-range-thumb {
-    width: 12px;
-    height: 12px;
-    border: 3px solid var(--panel);
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 24%, transparent);
-}
 
 html[data-ui-style="updated"] .font-preview {
     padding: 13px;
