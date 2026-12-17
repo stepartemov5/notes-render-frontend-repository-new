@@ -5821,127 +5821,64 @@ html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note
 
 @media (max-width: 760px) {
     html[data-ui-style="classic"] .sidebar-top {
-        gap: 26px;
-        padding: 28px 36px 12px;
+        gap: 12px;
+        padding: 18px 12px 12px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header {
-        min-height: 170px;
+        min-height: 98px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header .brand-badge,
     html[data-ui-style="classic"] .sidebar-top > .app-header .brand-icon {
-        width: 34px;
-        height: 34px;
-        flex-basis: 34px;
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header .brand-name {
-        top: -3px;
-        font-size: 34px;
-        line-height: 1;
+        font-size: 22px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #settingsBtn {
         top: -4px;
-        right: 0;
-        width: 42px;
-        height: 42px;
+        width: 40px;
+        height: 40px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #settingsBtn img {
-        width: 29px;
-        height: 29px;
+        width: 20px;
+        height: 20px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn {
-        top: 81px;
-        height: 89px;
-        flex-basis: 89px;
-        border-radius: 24px;
-        gap: 16px;
-        padding: 0 20px;
-    }
-
-    html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::before {
-        border-radius: 24px;
-    }
-
-    html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::after {
-        flex-basis: 28px;
-        width: 28px;
-        height: 28px;
+        top: 50px;
+        height: 48px;
+        flex-basis: 48px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note-label-classic {
-        font-size: 30px;
+        font-size: 16px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .search-wrap {
-        height: 86px;
-        gap: 18px;
-        padding: 0 26px;
-        border-radius: 22px;
+        height: 44px;
+        gap: 8px;
+        padding: 0 10px 0 12px;
+        border-radius: 13px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .search-wrap .search-icon {
-        width: 27px;
-        height: 27px;
+        width: 18px;
+        height: 18px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .search-wrap #searchInput {
-        font-size: 26px;
+        font-size: 16px;
     }
 
     html[data-ui-style="classic"] .sidebar-top > .search-wrap .search-filter-btn {
         width: 32px;
         height: 32px;
-    }
-}
-
-@media (max-width: 480px) {
-    html[data-ui-style="classic"] .sidebar-top {
-        gap: 18px;
-        padding: 20px 20px 10px;
-    }
-
-    html[data-ui-style="classic"] .sidebar-top > .app-header {
-        min-height: 136px;
-    }
-
-    html[data-ui-style="classic"] .sidebar-top > .app-header .brand-name {
-        top: -2px;
-        font-size: 27px;
-    }
-
-    html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn {
-        top: 62px;
-        height: 64px;
-        flex-basis: 64px;
-        border-radius: 18px;
-    }
-
-    html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn::before {
-        border-radius: 18px;
-    }
-
-    html[data-ui-style="classic"] .sidebar-top > .app-header > #newNoteBtn .new-note-label-classic {
-        font-size: 22px;
-    }
-
-    html[data-ui-style="classic"] .sidebar-top > .search-wrap {
-        height: 64px;
-        gap: 12px;
-        padding: 0 18px;
-        border-radius: 17px;
-    }
-
-    html[data-ui-style="classic"] .sidebar-top > .search-wrap .search-icon {
-        width: 22px;
-        height: 22px;
-    }
-
-    html[data-ui-style="classic"] .sidebar-top > .search-wrap #searchInput {
-        font-size: 20px;
     }
 }
