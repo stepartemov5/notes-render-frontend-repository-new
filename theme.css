@@ -5885,8 +5885,17 @@ html[data-editor-style="focus"][data-toolbar-side="right"] .editor .toolbar-grip
 
     .sidebar-footer .footer-row > .account-panel {
         grid-column: 1 / -1;
-        width: 100%;
+        width: calc(100% + 32px);
         min-width: 0;
+        margin-left: -16px;
+    }
+
+    .sidebar-footer .footer-row > .account-panel .account-panel-card {
+        padding-right: 16px;
+        padding-left: 16px;
+        border-right: 0;
+        border-left: 0;
+        border-radius: 0;
     }
 
     .sidebar-footer .footer-row > .login-btn {
